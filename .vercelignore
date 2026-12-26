@@ -1,0 +1,12 @@
+backend/
+frontend/
+report_build/
+*.ps1
+*.docx
+*.zip
+*.bin
+*.lnk
+extracted_*
+assemble_report.js
+generate_*.js
+report_builder_base.js
