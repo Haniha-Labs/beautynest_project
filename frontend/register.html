@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BeautyNest - Registration</title>
+    <link rel="stylesheet" href="sign.css">
+</head>
+
+<body class="register-page">
+
+    <main class="auth-wrap">
+        <div class="auth-card">
+
+            <div class="auth-head">
+                <img src="images/beautynest-logo.png" alt="BeautyNest" class="auth-logo">
+                <h1 class="auth-title">Create your account</h1>
+                <p class="auth-sub">Join BeautyNest and start booking today</p>
+            </div>
+
+            <form class="auth-form" onsubmit="registerUser(event)">
+
+                <label for="fullname">Full Name</label>
+                <input
+                    type="text"
+                    id="fullname"
+                    name="fullname"
+                    placeholder="Enter your full name"
+                    autocomplete="name"
+                    pattern="[A-Za-z\s]+"
+                    title="Name should contain only letters and spaces"
+                    oninput="this.value = this.value.replace(/[^A-Za-z\s]/g, '')"
+                    required
+                >
+
+                <label for="email">Email Address</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="you@gmail.com"
+                    autocomplete="email"
+                    pattern="[A-Za-z0-9._%+\-]+@gmail\.com"
+                    title="Email must be a @gmail.com address (example: you@gmail.com)"
+                    required
+                >
+                <small id="emailHint" class="email-hint">Use a Gmail address ending with @gmail.com</small>
+
+                <label for="phone">Phone Number</label>
+                <input
+                    type="tel"
+                    id="phone"
+                    name="phone"
+                    placeholder="Enter your phone number"
+                    autocomplete="tel"
+                    inputmode="numeric"
+                    maxlength="10"
+                    pattern="[0-9]{10}"
+                    title="Phone number should contain only digits (10 numbers)"
+                    oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                    required
+                >
+
+                <label for="password">Password</label>
+                <div class="password-box">
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Create a password"
+                        autocomplete="new-password"
+                        required
+                    >
+                    <button type="button" class="eye-button" onclick="togglePassword('password', this)">👁️</button>
+                </div>
+
+                <label for="confirmPassword">Confirm Password</label>
+                <div class="password-box">
+                    <input
+                        type="password"
+                        id="confirmPassword"
+                        name="confirmPassword"
+                        placeholder="Re-enter your password"
+                        autocomplete="new-password"
+                        required
+                    >
+                    <button type="button" class="eye-button" onclick="togglePassword('confirmPassword', this)">👁️</button>
+                </div>
+
+                <label>Gender</label>
+                <div class="role-options">
+                    <label>
+                        <input type="radio" name="gender" value="male">
+                        Male
+                    </label>
+                    <label>
+                        <input type="radio" name="gender" value="female">
+                        Female
+                    </label>
+                </div>
+
+                <label>Account Type</label>
+                <div class="role-options">
+                    <label>
+                        <input type="radio" name="role" value="customer" checked>
+                        Customer
+                    </label>
+                    <label>
+                        <input type="radio" name="role" value="provider">
+                        Service Provider
+                    </label>
+                </div>
+
+                <div class="provider-note" id="providerNote" hidden>
+                    <span class="pn-icon">🛡️</span>
+                    <span>
+                        <b>Admin approval required.</b>
+                        Your request will be sent to the admin dashboard. You can log in only after an admin accepts you as a service provider.
+                    </span>
+                </div>
+
+                <div class="forgot-password"></div>
+
+                <button type="submit" class="auth-btn" id="registerBtn">
+                    Create Account
+                </button>
+
+                <p class="auth-alt">
+                    Already have an account? <a href="login.html">Login here</a>
+                </p>
+            </form>
+
+            <div class="provider-success" id="providerSuccess" hidden>
+                <div class="ps-icon">✅</div>
+                <h2>Request sent!</h2>
+                <p id="providerSuccessText">
+                    Your service provider request has been sent to the admin dashboard.
+                    Once an admin approves it, you'll receive a message in your provider dashboard
+                    and can log in with your email and password.
+                </p>
+                <button type="button" class="auth-btn" onclick="window.location.href='login.html'">
+                    Go to Login
+                </button>
+            </div>
+
+        </div>
+    </main>
+
+    <script src="api.js"></script>
+    <script src="script.js"></script>
+    <script>
+        function togglePassword(id, button) {
+            const password = document.getElementById(id);
+            if (password.type === "password") {
+                password.type = "text";
+                button.textContent = "🙈";
+            } else {
+                password.type = "password";
+                button.textContent = "👁️";
+            }
+        }
+
+        const registerBtn = document.getElementById('registerBtn');
+        const providerNote = document.getElementById('providerNote');
+
+        function updateProviderNote() {
+            const roleInput = document.querySelector('input[name="role"]:checked');
+            const isProvider = !!(roleInput && roleInput.value === 'provider');
+            if (providerNote) providerNote.hidden = !isProvider;
+            if (registerBtn) registerBtn.textContent = isProvider ? 'Send Provider Request' : 'Create Account';
+        }
+
+        document.querySelectorAll('input[name="role"]').forEach(function (radio) {
+            radio.addEventListener('change', updateProviderNote);
+        });
+        updateProviderNote();
+
+        function showProviderRequestSent(message) {
+            const form = document.querySelector('.auth-form');
+            const success = document.getElementById('providerSuccess');
+            const text = document.getElementById('providerSuccessText');
+            if (form) form.hidden = true;
+            if (text && message) text.textContent = message;
+            if (success) {
+                success.hidden = false;
+                success.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+        window.showProviderRequestSent = showProviderRequestSent;
+
+        const gmailPattern = /^[A-Za-z0-9._%+-]+@gmail\.com$/;
+        const emailField = document.getElementById('email');
+        const emailHint = document.getElementById('emailHint');
+
+        function validateGmailEmail(showMessage) {
+            if (!emailField || !emailHint) return true;
+            const value = emailField.value.trim();
+
+            if (!value) {
+                emailField.setCustomValidity('');
+                if (showMessage) {
+                    emailHint.textContent = 'Email cannot be empty. Use a @gmail.com address.';
+                    emailHint.classList.add('invalid');
+                    emailHint.classList.remove('valid');
+                } else {
+                    emailHint.textContent = 'Use a Gmail address ending with @gmail.com';
+                    emailHint.classList.remove('invalid', 'valid');
+                }
+                return false;
+            }
+
+            if (gmailPattern.test(value)) {
+                emailHint.textContent = '✓ Valid Gmail address';
+                emailHint.classList.add('valid');
+                emailHint.classList.remove('invalid');
+                emailField.setCustomValidity('');
+                return true;
+            }
+
+            emailHint.textContent = 'Email must end with @gmail.com (example: you@gmail.com)';
+            emailHint.classList.add('invalid');
+            emailHint.classList.remove('valid');
+            emailField.setCustomValidity('Email must end with @gmail.com');
+            return false;
+        }
+
+        if (emailField) {
+            emailField.addEventListener('input', function () {
+                validateGmailEmail(false);
+            });
+            emailField.addEventListener('blur', function () {
+                validateGmailEmail(true);
+            });
+        }
+
+        const regForm = document.querySelector('.auth-form');
+        if (regForm) {
+            regForm.addEventListener('submit', function(e) {
+                const name = document.getElementById('fullname').value.trim();
+                const phone = document.getElementById('phone').value.trim();
+                if (!validateGmailEmail(true)) {
+                    e.preventDefault();
+                    emailField.focus();
+                    return;
+                }
+                if (!/^[A-Za-z\s]+$/.test(name)) {
+                    e.preventDefault();
+                    alert('Name should contain only letters and spaces.');
+                    return;
+                }
+                if (!/^[0-9]{10}$/.test(phone)) {
+                    e.preventDefault();
+                    alert('Phone number should contain only 10 digits (0-9).');
+                    return;
+                }
+            });
+        }
+    </script>
+
+</body>
+
+</html>

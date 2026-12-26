@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BeautyNest - Your Reward is Here</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#fff0f5;
+    font-family:"Segoe UI", Arial, sans-serif;
+    padding:20px;
+  }
+  /* === CARD - copy this to your project === */
+  .reward-thankyou-card{
+    width:min(820px, 100%);
+    background:#fff;
+    border:2px solid #f9a8c8;
+    border-radius:18px;
+    padding:22px 28px 18px;
+    position:relative;
+    overflow:hidden;
+    box-shadow:0 8px 25px rgba(233,43,134,0.12);
+    display:flex;
+    align-items:center;
+    gap:20px;
+  }
+  /* floral corners */
+  .floral{
+    position:absolute;
+    font-size:22px;
+    line-height:1;
+    opacity:0.95;
+    pointer-events:none;
+  }
+  .floral.tl{top:6px; left:10px;}
+  .floral.tr{top:6px; right:10px;}
+  .floral.bl{bottom:6px; left:10px;}
+  .floral.br{bottom:6px; right:10px;}
+  .petal-deco{
+    position:absolute;
+    color:#f8b1cc;
+    font-size:12px;
+    opacity:0.6;
+  }
+
+  /* LEFT : gifts */
+  .gift-side{
+    width:220px;
+    min-width:220px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    padding:10px 0;
+  }
+  .gift-stack{
+    position:relative;
+    width:170px;
+    height:130px;
+  }
+  /* small pink gift back */
+  .gift-sm{
+    position:absolute;
+    width:78px;height:68px;
+    background:linear-gradient(135deg,#ff7eb0,#e92b86);
+    border-radius:6px;
+    left:6px; bottom:18px;
+    box-shadow:0 6px 14px rgba(220,45,125,0.2);
+  }
+  .gift-sm::before{
+    content:"";
+    position:absolute;
+    width:16px;height:68px;
+    background:linear-gradient(90deg,#ffd76a,#eaa22e);
+    left:31px; top:0;
+  }
+  .gift-sm::after{
+    content:"";
+    position:absolute;
+    width:78px;height:14px;
+    background:linear-gradient(180deg,#ffd76a,#e9a62e);
+    top:26px; left:0;
+  }
+  .gift-sm .bow{
+    position:absolute;
+    width:28px;height:18px;
+    background:#ffd76a;
+    top:-10px;
+    border-radius:70% 20% 70% 20%;
+  }
+  .gift-sm .bow.left{left:10px; transform:rotate(18deg)}
+  .gift-sm .bow.right{right:10px; transform:rotate(-18deg)}
+
+  /* big gift front */
+  .gift-lg{
+    position:absolute;
+    width:110px;height:92px;
+    background:linear-gradient(135deg,#ff8cbf,#ee2a84);
+    border-radius:8px;
+    right:8px; bottom:8px;
+    box-shadow:0 10px 20px rgba(220,45,125,0.22);
+    z-index:2;
+  }
+  .gift-lg::before{
+    content:"";
+    position:absolute;
+    width:22px;height:92px;
+    background:linear-gradient(90deg,#ffd76a,#eaa22e);
+    left:44px; top:0;
+  }
+  .gift-lg::after{
+    content:"";
+    position:absolute;
+    width:110px;height:18px;
+    background:linear-gradient(180deg,#ffd76a,#e9a62e);
+    top:36px; left:0;
+  }
+  .gift-lg .lid{
+    position:absolute;
+    width:122px;height:22px;
+    background:linear-gradient(135deg,#ffa0cc,#f03d90);
+    border-radius:6px;
+    left:-6px; top:-12px;
+    box-shadow:0 4px 10px rgba(220,45,125,0.18);
+  }
+  .gift-lg .bow{position:absolute; width:34px;height:22px; background:#ffd76a; top:-22px; border-radius:70% 20% 70% 20%;}
+  .gift-lg .bow.left{left:18px; transform:rotate(22deg)}
+  .gift-lg .bow.right{right:18px; transform:rotate(-22deg)}
+  .gift-lg .bow-center{
+    position:absolute;
+    width:18px;height:18px;
+    background:#eaa22e;
+    border-radius:50%;
+    left:46px; top:-16px;
+  }
+
+  /* extras: lipstick + heart + sparkles */
+  .extra{
+    position:absolute;
+    z-index:3;
+    font-size:18px;
+    filter:drop-shadow(0 2px 4px rgba(0,0,0,0.08));
+  }
+  .extra.heart{color:#ff3b8b; font-size:20px; left:64px; top:42px; animation:float 2.2s ease-in-out infinite;}
+  .extra.lipstick{left:-2px; bottom:28px; font-size:26px; transform:rotate(-18deg)}
+  .extra.sparkle{color:#f4b233; font-size:16px; animation:spin 1.8s ease-in-out infinite;}
+  .extra.s1{left:2px; top:4px}
+  .extra.s2{right:18px; top:-2px; animation-delay:0.4s}
+  .extra.s3{right:2px; bottom:48px; animation-delay:0.8s}
+
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  @keyframes spin{0%,100%{opacity:0.5;transform:scale(0.85) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(18deg)}}
+
+  /* RIGHT : text */
+  .text-side{
+    flex:1;
+    text-align:center;
+    padding:8px 10px;
+  }
+  .title{
+    font-family:"Georgia", serif;
+    font-style:italic;
+    color:#d92d79;
+    font-size:22px;
+    font-weight:600;
+    margin-bottom:6px;
+    letter-spacing:0.2px;
+  }
+  .subtitle{
+    color:#6a3a5a;
+    font-size:11.5px;
+    line-height:1.5;
+  }
+  .divider{
+    width:100%;
+    height:1px;
+    background:linear-gradient(90deg,transparent,#f2a4c9,transparent);
+    margin:14px 0 10px;
+  }
+  .special-box{
+    background:#fff0f6;
+    border:1px solid #f9c2d9;
+    border-radius:10px;
+    padding:8px 10px;
+    margin:10px auto 0;
+    max-width:320px;
+  }
+  .special-title{
+    color:#c82477;
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:0.4px;
+  }
+  .special-sub{
+    color:#7a3a5d;
+    font-size:11px;
+    margin-top:2px;
+  }
+  .thankyou{
+    margin-top:12px;
+    font-family:"Georgia", serif;
+    font-style:italic;
+    color:#e07aa8;
+    font-size:18px;
+    position:relative;
+    display:inline-block;
+    padding:0 30px;
+  }
+  .thankyou::before,.thankyou::after{
+    content:"—";
+    position:absolute;
+    top:50%;
+    transform:translateY(-50%);
+    color:#f2a4c9;
+    letter-spacing:2px;
+    font-size:10px;
+  }
+  .thankyou::before{left:0}
+  .thankyou::after{right:0}
+
+  /* responsive */
+  @media(max-width:640px){
+    .reward-thankyou-card{flex-direction:column; padding:18px 16px; gap:8px}
+    .gift-side{width:200px; min-width:200px; height:140px}
+    .title{font-size:20px}
+  }
+</style>
+</head>
+<body>
+
+<!-- COPY START: paste this div into your project -->
+<div class="reward-thankyou-card" id="rewardCard">
+  <span class="floral tl">🌸</span>
+  <span class="floral tr">🌸</span>
+  <span class="floral bl">🌸</span>
+  <span class="floral br">🌸</span>
+
+  <!-- left gifts -->
+  <div class="gift-side">
+    <div class="gift-stack">
+      <div class="gift-sm"><div class="bow left"></div><div class="bow right"></div></div>
+      <div class="gift-lg">
+        <div class="lid"></div>
+        <div class="bow left"></div><div class="bow right"></div>
+        <div class="bow-center"></div>
+      </div>
+      <span class="extra heart">♥</span>
+      <span class="extra lipstick">💄</span>
+      <span class="extra sparkle s1">✦</span>
+      <span class="extra sparkle s2">✦</span>
+      <span class="extra sparkle s3">✦</span>
+    </div>
+  </div>
+
+  <!-- right text -->
+  <div class="text-side">
+    <div class="title">Your Reward is Here!</div>
+    <div class="subtitle">Enjoy a little extra pampering from BeautyNest<br>because you deserve it 💖</div>
+    <div class="divider"></div>
+    <div class="special-box">
+      <div class="special-title">⭐ Special Demo Reward</div>
+      <div class="special-sub">A little extra beauty, just for you! 💖</div>
+    </div>
+    <div class="thankyou">Thank you!</div>
+  </div>
+</div>
+<!-- COPY END -->
+
+</body>
+</html>

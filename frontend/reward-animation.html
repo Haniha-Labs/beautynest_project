@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BeautyNest - Reward Animation</title>
+
+    <style>
+      * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background:
+        radial-gradient(circle at 15% 20%, rgba(255, 190, 220, 0.45), transparent 25%),
+        radial-gradient(circle at 85% 75%, rgba(255, 210, 230, 0.45), transparent 25%),
+        #fff7fb;
+    overflow-x: hidden;
+    color: #6b315d;
+}
+
+/* MAIN PAGE */
+
+.reward-page {
+    min-height: 100vh;
+    padding: 35px 25px;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Soft decorative border */
+
+.reward-page::before {
+    content: "";
+    position: absolute;
+    inset: 25px;
+    border: 2px solid #f3b4d1;
+    border-radius: 20px;
+    pointer-events: none;
+}
+
+/* CORNER FLOWERS */
+
+.corner-flower {
+    position: absolute;
+    font-size: 70px;
+    z-index: 3;
+    filter: drop-shadow(0 5px 8px rgba(190, 80, 130, 0.15));
+}
+
+.corner-flower.top-left {
+    top: 28px;
+    left: 35px;
+}
+
+.corner-flower.top-right {
+    top: 28px;
+    right: 35px;
+}
+
+.corner-flower.bottom-left {
+    bottom: 28px;
+    left: 35px;
+}
+
+.corner-flower.bottom-right {
+    bottom: 28px;
+    right: 35px;
+}
+
+/* FLOATING PETALS */
+
+.floating-petal {
+    position: absolute;
+    font-size: 28px;
+    opacity: 0.7;
+    animation: petalFloat 5s ease-in-out infinite;
+}
+
+.petal-one {
+    top: 18%;
+    left: 10%;
+}
+
+.petal-two {
+    top: 35%;
+    right: 10%;
+    animation-delay: 1s;
+}
+
+.petal-three {
+    bottom: 25%;
+    left: 14%;
+    animation-delay: 2s;
+}
+
+.petal-four {
+    bottom: 18%;
+    right: 15%;
+    animation-delay: 3s;
+}
+
+/* MAIN CARD */
+
+.final-reward-card {
+    width: min(850px, 92%);
+    min-height: 620px;
+    position: relative;
+    z-index: 2;
+
+    padding: 45px 55px 35px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(255,255,255,0.96),
+            rgba(255,235,245,0.96)
+        );
+
+    border: 2px solid #f2a8ca;
+    border-radius: 18px;
+
+    box-shadow:
+        0 15px 40px rgba(190, 75, 130, 0.18),
+        inset 0 0 30px rgba(255,255,255,0.7);
+
+    text-align: center;
+
+    animation: cardAppear 1s ease;
+}
+
+/* MAIN TITLE */
+
+.final-reward-card h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-size: 43px;
+    color: #d12b7c;
+    margin-bottom: 10px;
+
+    animation: titleAppear 1s ease;
+}
+
+/* DESCRIPTION */
+
+.reward-description {
+    color: #744269;
+    font-size: 16px;
+    line-height: 1.6;
+    margin-bottom: 15px;
+}
+
+/* GIFT DISPLAY */
+
+.gift-display {
+    position: relative;
+    height: 285px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 5px auto 10px;
+}
+
+/* MAIN GIFT */
+
+.main-gift {
+    font-size: 150px;
+    position: relative;
+    z-index: 4;
+
+    filter:
+        drop-shadow(0 15px 12px rgba(180, 50, 110, 0.22));
+
+    animation: mainGiftBounce 1.8s ease-in-out infinite;
+}
+
+/* SMALL GIFTS */
+
+.gift-box {
+    position: absolute;
+    font-size: 65px;
+    z-index: 2;
+
+    animation: miniGiftFloat 2.5s ease-in-out infinite;
+}
+
+.gift-one {
+    left: 24%;
+    bottom: 55px;
+    transform: rotate(-8deg);
+}
+
+.gift-two {
+    right: 24%;
+    bottom: 50px;
+    transform: rotate(8deg);
+    animation-delay: 0.5s;
+}
+
+/* BEAUTY PRODUCTS */
+
+.beauty-products {
+    position: absolute;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+
+    font-size: 38px;
+    letter-spacing: 8px;
+    z-index: 5;
+
+    animation: productsAppear 1.2s ease;
+}
+
+/* SPARKLES */
+
+.gift-sparkle {
+    position: absolute;
+    color: #e8a52e;
+    font-size: 30px;
+    z-index: 6;
+
+    animation: sparkleFloat 1.8s ease-in-out infinite;
+}
+
+.sparkle-a {
+    top: 45px;
+    left: 30%;
+}
+
+.sparkle-b {
+    top: 55px;
+    right: 30%;
+    animation-delay: 0.4s;
+}
+
+.sparkle-c {
+    bottom: 80px;
+    left: 20%;
+    animation-delay: 0.8s;
+}
+
+.sparkle-d {
+    bottom: 75px;
+    right: 20%;
+    animation-delay: 1.1s;
+}
+
+/* SPECIAL REWARD */
+
+.special-reward {
+    width: min(500px, 90%);
+    margin: 5px auto 22px;
+    padding: 18px 25px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #ffe5f0,
+            #fff0f6
+        );
+
+    border-radius: 12px;
+
+    box-shadow:
+        0 5px 18px rgba(190, 70, 125, 0.12);
+
+    animation: rewardAppear 1.2s ease;
+}
+
+.crown-icon {
+    font-size: 24px;
+    margin-bottom: 3px;
+}
+
+.special-reward h2 {
+    color: #c72b76;
+    font-size: 17px;
+    margin-bottom: 5px;
+}
+
+.special-reward p {
+    color: #704064;
+    font-size: 14px;
+}
+
+/* THANK YOU */
+
+.thank-you {
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+
+    color: #d12b7c;
+    font-size: 30px;
+
+    margin-top: 12px;
+
+    animation: thankYouAppear 1.5s ease;
+}
+
+/* ANIMATIONS */
+
+@keyframes cardAppear {
+
+    from {
+        opacity: 0;
+        transform: scale(0.92) translateY(25px);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@keyframes titleAppear {
+
+    from {
+        opacity: 0;
+        transform: translateY(-15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes mainGiftBounce {
+
+    0%, 100% {
+        transform: translateY(0) scale(1);
+    }
+
+    50% {
+        transform: translateY(-12px) scale(1.05);
+    }
+}
+
+@keyframes miniGiftFloat {
+
+    0%, 100% {
+        transform: translateY(0) rotate(-8deg);
+    }
+
+    50% {
+        transform: translateY(-10px) rotate(4deg);
+    }
+}
+
+@keyframes productsAppear {
+
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+}
+
+@keyframes sparkleFloat {
+
+    0%, 100% {
+        opacity: 0.4;
+        transform: scale(0.8) rotate(0deg);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.3) rotate(20deg);
+    }
+}
+
+@keyframes rewardAppear {
+
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes thankYouAppear {
+
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes petalFloat {
+
+    0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 0;
+    }
+
+    20% {
+        opacity: 0.7;
+    }
+
+    50% {
+        transform: translateY(80px) rotate(90deg);
+    }
+
+    100% {
+        transform: translateY(160px) rotate(180deg);
+        opacity: 0;
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 700px) {
+
+    .reward-page {
+        padding: 25px 15px;
+    }
+
+    .reward-page::before {
+        inset: 15px;
+    }
+
+    .final-reward-card {
+        width: 95%;
+        padding: 30px 20px;
+    }
+
+    .final-reward-card h1 {
+        font-size: 30px;
+    }
+
+    .reward-description {
+        font-size: 14px;
+    }
+
+    .gift-display {
+        height: 250px;
+    }
+
+    .main-gift {
+        font-size: 110px;
+    }
+
+    .gift-box {
+        font-size: 48px;
+    }
+
+    .beauty-products {
+        font-size: 27px;
+    }
+
+    .corner-flower {
+        font-size: 40px;
+    }
+
+    .thank-you {
+        font-size: 24px;
+    }
+}
+.beauty-gift-image {
+    width: 100%;
+    height: 285px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.beauty-gift-image img {
+    width: 430px;
+    max-width: 80%;
+    max-height: 260px;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 10px 15px rgba(180, 70, 120, 0.15));
+}
+    </style>
+</head>
+
+<body>
+
+    <div class="reward-page">
+
+        <!-- Decorative flowers -->
+        <div class="corner-flower top-left">🌸</div>
+        <div class="corner-flower top-right">🌸</div>
+        <div class="corner-flower bottom-left">🌸</div>
+        <div class="corner-flower bottom-right">🌸</div>
+
+        <!-- Floating petals -->
+        <div class="floating-petal petal-one">🌸</div>
+        <div class="floating-petal petal-two">🌷</div>
+        <div class="floating-petal petal-three">🌸</div>
+        <div class="floating-petal petal-four">🌷</div>
+
+        <!-- Main reward card -->
+        <div class="final-reward-card">
+
+            <!-- Top heading -->
+            <h1>✨ Your Reward is Here! ✨</h1>
+
+            <p class="reward-description">
+                Enjoy a little extra pampering from BeautyNest
+                <br>
+                because you deserve it! 💖
+            </p>
+
+            <!-- Gift display -->
+            <div class="gift-display">
+
+    <div class="beauty-gift-image">
+        <img src="images/beautynest-reward.jpg"
+             alt="BeautyNest Special Reward">
+    </div>
+
+    <div class="gift-sparkle sparkle-a">✨</div>
+    <div class="gift-sparkle sparkle-b">✨</div>
+    <div class="gift-sparkle sparkle-c">✦</div>
+    <div class="gift-sparkle sparkle-d">✦</div>
+
+</div>
+
+            <!-- Special reward -->
+            <div class="special-reward">
+
+                <div class="crown-icon">👑</div>
+
+                <h2>Special Demo Reward</h2>
+
+                <p>
+                    A little extra beauty,
+                    just for you! 💖
+                </p>
+
+            </div>
+
+            <!-- Thank you -->
+            <div class="thank-you">
+                ✨ ───── Thank you! ───── ✨
+            </div>
+
+        </div>
+
+    </div>
+    <script>
+    setTimeout(function () {
+        window.location.href = "beauty-receipt.html";
+    }, 5000);
+</script>
+</body>
+</html>

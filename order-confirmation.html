@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>BeautyNest - Order Confirmed</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .order-box {
+            max-width: 520px;
+            margin: 30px auto;
+            background: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+            text-align: left;
+        }
+        .order-box h2 { color: #e91e63; }
+        .order-box ul { padding-left: 20px; }
+        .order-box li { margin: 4px 0; }
+        .order-box .total { font-weight: bold; }
+    </style>
+
+</head>
+
+<body>
+<button onclick="history.back()" id="globalBackBtn" aria-label="Go back" title="Go back">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H6M12 5l-7 7 7 7"/></svg>
+    <span>Back</span>
+</button>
+<style>
+    #globalBackBtn {
+        position: fixed;
+        top: 18px;
+        left: 18px;
+        z-index: 9999;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: none;
+        background: rgba(255, 255, 255, 0.9);
+        color: #b02a5b;
+        padding: 8px 14px 8px 10px;
+        border-radius: 999px;
+        box-shadow: 0 10px 40px -20px rgba(176, 42, 91, 0.8);
+        cursor: pointer;
+        font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        font-weight: 600;
+        font-size: 0.95rem;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+    #globalBackBtn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 50px -18px rgba(176, 42, 91, 0.9);
+    }
+    @media (max-width: 640px) {
+        #globalBackBtn span { display: none; }
+        #globalBackBtn { padding: 10px; border-radius: 50%; }
+    }
+</style>
+
+    <section class="order-confirmation">
+
+        <h1>🎉 Order Confirmed!</h1>
+
+        <p>
+            Thank you for shopping with BeautyNest.
+        </p>
+
+        <p>
+            Your accessory order has been successfully placed.
+        </p>
+
+        <div id="orderDetails"></div>
+
+        <h2>💖 Thank You!</h2>
+
+        <a href="index.html">
+            Continue Shopping
+        </a>
+
+        <a href="order-tracking.html">
+            📦 Track My Order
+        </a>
+
+    </section>
+
+    <script src="api.js"></script>
+    <script>
+        function renderOrder(order) {
+            const items = (order.items || []).map(function (i) {
+                return "<li>" + i.name + " × " + i.quantity + " — ₹" + (i.price * i.quantity) + "</li>";
+            }).join("");
+
+            const where = [order.address, order.city, order.pincode]
+                .filter(function (v) { return v; })
+                .join(", ");
+
+            document.getElementById("orderDetails").innerHTML = `
+                <div class="order-box">
+                    <h2>Order ${order.code}</h2>
+                    <p><strong>Name:</strong> ${order.name}</p>
+                    <ul>${items || "<li>No items.</li>"}</ul>
+                    <p class="total">Total: ₹${order.total}</p>
+                    <p><strong>Status:</strong> ${order.status}</p>
+                    <p><strong>Deliver to:</strong> ${where || "-"}</p>
+                </div>
+            `;
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const code = localStorage.getItem("latestOrderCode");
+            if (!code || !window.BN) return;
+            BN.ready.then(async function () {
+                try {
+                    const { order } = await BN.getOrder(code);
+                    renderOrder(order);
+                } catch (err) {
+                    // silent fallback
+                }
+            });
+        });
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>BeautyNest - Checkout</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<button onclick="history.back()" id="globalBackBtn" aria-label="Go back" title="Go back">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H6M12 5l-7 7 7 7"/></svg>
+    <span>Back</span>
+</button>
+<style>
+    #globalBackBtn {
+        position: fixed;
+        top: 18px;
+        left: 18px;
+        z-index: 9999;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: none;
+        background: rgba(255, 255, 255, 0.9);
+        color: #b02a5b;
+        padding: 8px 14px 8px 10px;
+        border-radius: 999px;
+        box-shadow: 0 10px 40px -20px rgba(176, 42, 91, 0.8);
+        cursor: pointer;
+        font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        font-weight: 600;
+        font-size: 0.95rem;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+    #globalBackBtn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 50px -18px rgba(176, 42, 91, 0.9);
+    }
+    @media (max-width: 640px) {
+        #globalBackBtn span { display: none; }
+        #globalBackBtn { padding: 10px; border-radius: 50%; }
+    }
+
+    /* ---------- Checkout ---------- */
+    .checkout-page {
+        max-width: 1080px;
+        margin: 36px auto 64px;
+        padding: 0 20px;
+        text-align: left;
+    }
+
+    .checkout-head {
+        text-align: center;
+        margin-bottom: 28px;
+    }
+
+    .checkout-head h1 {
+        margin: 0 0 8px;
+        font-size: 2rem;
+    }
+
+    .checkout-head p {
+        margin: 0;
+        color: var(--ink-soft);
+    }
+
+    .checkout-steps {
+        list-style: none;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 10px 22px;
+        margin: 0 0 26px;
+        padding: 0;
+    }
+
+    .checkout-steps li {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--ink-soft);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .checkout-steps li span {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #f3e3ec;
+        color: var(--berry);
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .checkout-steps li.done span {
+        background: #e7f7ee;
+        color: #18733b;
+    }
+
+    .checkout-steps li.active span {
+        background-image: var(--grad-brand);
+        color: #fff;
+    }
+
+    .checkout-form {
+        display: grid;
+        grid-template-columns: minmax(0, 1.55fr) minmax(290px, 0.85fr);
+        gap: 26px;
+        align-items: start;
+        width: 100%;
+        margin: 0;
+    }
+
+    .checkout-card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        box-shadow: var(--shadow-sm);
+        padding: 24px;
+    }
+
+    .checkout-card + .checkout-card {
+        margin-top: 20px;
+    }
+
+    .checkout-card h2,
+    .checkout-summary h2 {
+        margin: 0 0 18px;
+        font-size: 1.12rem;
+        color: var(--berry);
+        text-align: left;
+    }
+
+    .checkout-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+
+    .checkout-field {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .checkout-field.field-full {
+        grid-column: 1 / -1;
+    }
+
+    .checkout-field label {
+        margin: 0;
+        text-align: left;
+        color: var(--berry);
+        font-weight: 600;
+        font-size: 13.5px;
+    }
+
+    .checkout-field input,
+    .checkout-field textarea {
+        width: 100%;
+        box-sizing: border-box;
+        margin: 0;
+        padding: 12px 14px;
+        text-align: left;
+        font-size: 15px;
+    }
+
+    .checkout-field textarea {
+        min-height: 96px;
+        resize: vertical;
+    }
+
+    .checkout-summary {
+        position: sticky;
+        top: 24px;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        box-shadow: var(--shadow-sm);
+        padding: 24px;
+    }
+
+    .checkout-items {
+        display: grid;
+        gap: 12px;
+        max-height: 320px;
+        overflow-y: auto;
+        margin-bottom: 16px;
+    }
+
+    .checkout-item {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        padding-bottom: 12px;
+        border-bottom: 1px dashed var(--line);
+    }
+
+    .checkout-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .checkout-item-info {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+    }
+
+    .checkout-item-name {
+        color: var(--ink);
+        font-weight: 600;
+        font-size: 14px;
+        line-height: 1.4;
+    }
+
+    .checkout-item-qty {
+        color: var(--ink-soft);
+        font-size: 12.5px;
+    }
+
+    .checkout-item-price {
+        color: var(--berry);
+        font-weight: 700;
+        font-size: 14px;
+        white-space: nowrap;
+    }
+
+    .checkout-empty {
+        margin: 0;
+        color: var(--ink-soft);
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .checkout-empty a {
+        color: var(--berry);
+        font-weight: 600;
+    }
+
+    .checkout-totals {
+        margin: 0;
+        display: grid;
+        gap: 10px;
+    }
+
+    .checkout-totals div {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        color: var(--ink-soft);
+        font-size: 14px;
+    }
+
+    .checkout-totals dt,
+    .checkout-totals dd {
+        margin: 0;
+    }
+
+    .checkout-totals dd {
+        color: var(--ink);
+        font-weight: 600;
+    }
+
+    .checkout-totals .grand {
+        border-top: 1px solid var(--line);
+        padding-top: 13px;
+        margin-top: 3px;
+        color: var(--plum);
+        font-size: 1.05rem;
+        font-weight: 700;
+    }
+
+    .checkout-totals .grand dd {
+        color: var(--berry);
+        font-size: 1.2rem;
+        font-weight: 700;
+    }
+
+    .place-order-btn {
+        width: 100%;
+        margin: 20px 0 0;
+        padding: 14px 20px;
+        border: none;
+        border-radius: 12px;
+        background-image: var(--grad-brand);
+        color: #fff;
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 12px 26px rgba(122, 36, 85, 0.24);
+        transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+
+    .place-order-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 16px 32px rgba(122, 36, 85, 0.3);
+    }
+
+    .checkout-note {
+        margin: 12px 0 0;
+        text-align: center;
+        color: var(--ink-soft);
+        font-size: 12.5px;
+        line-height: 1.5;
+    }
+
+    @media (max-width: 860px) {
+        .checkout-form {
+            grid-template-columns: 1fr;
+        }
+
+        .checkout-summary {
+            position: static;
+        }
+    }
+
+    @media (max-width: 560px) {
+        .checkout-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .checkout-card,
+        .checkout-summary {
+            padding: 20px;
+        }
+    }
+</style>
+
+    <nav class="navbar">
+
+        <h2 class="logo"><img src="images/beautynest-logo.png" alt="" class="bn-inline-logo" style="height:1em;width:auto;vertical-align:-0.14em;margin-right:0.28em;border-radius:6px;display:inline-block;"> BeautyNest</h2>
+
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="services.html">Services</a>
+            <a href="accessories.html">Accessories</a>
+            <a href="booking.html">Booking</a>
+            <a href="cart.html">🛒 Cart</a>
+            <a href="login.html">Login</a>
+        </div>
+
+    </nav>
+
+
+    <section class="checkout-page">
+
+        <div class="checkout-head">
+            <h1>Checkout</h1>
+            <p>Almost there — review your order and add your delivery details.</p>
+        </div>
+
+        <ol class="checkout-steps">
+            <li class="done"><span>✓</span> Cart</li>
+            <li class="active"><span>2</span> Delivery &amp; Review</li>
+            <li><span>3</span> Payment</li>
+        </ol>
+
+        <form id="checkoutForm" class="checkout-form">
+
+            <div class="checkout-main">
+
+                <div class="checkout-card">
+
+                    <h2>🚚 Delivery Details</h2>
+
+                    <div class="checkout-grid">
+
+                        <div class="checkout-field">
+                            <label for="customerName">Full Name</label>
+                            <input
+                                type="text"
+                                id="customerName"
+                                name="customerName"
+                                placeholder="Enter your full name"
+                                autocomplete="name"
+                                required
+                            >
+                        </div>
+
+                        <div class="checkout-field">
+                            <label for="phone">Phone Number</label>
+                            <input
+                                type="tel"
+                                id="phone"
+                                name="phone"
+                                placeholder="Enter your phone number"
+                                inputmode="numeric"
+                                autocomplete="tel"
+                                required
+                            >
+                        </div>
+
+                        <div class="checkout-field field-full">
+                            <label for="address">Delivery Address</label>
+                            <textarea
+                                id="address"
+                                name="address"
+                                rows="4"
+                                placeholder="House / flat number, street, area"
+                                autocomplete="street-address"
+                                required
+                            ></textarea>
+                        </div>
+
+                        <div class="checkout-field">
+                            <label for="city">City</label>
+                            <input
+                                type="text"
+                                id="city"
+                                name="city"
+                                placeholder="Enter your city"
+                                autocomplete="address-level2"
+                                required
+                            >
+                        </div>
+
+                        <div class="checkout-field">
+                            <label for="pincode">PIN Code</label>
+                            <input
+                                type="text"
+                                id="pincode"
+                                name="pincode"
+                                placeholder="6-digit PIN code"
+                                inputmode="numeric"
+                                maxlength="6"
+                                autocomplete="postal-code"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="checkout-card">
+
+                    <h2>💳 Payment</h2>
+
+                    <p class="checkout-empty">
+                        You'll choose your payment method on the next step and confirm the order securely.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <aside class="checkout-summary">
+
+                <h2>🧾 Order Summary</h2>
+
+                <div class="checkout-items" id="checkoutItems">
+                    <p class="checkout-empty">Loading your cart…</p>
+                </div>
+
+                <dl class="checkout-totals">
+
+                    <div>
+                        <dt>Subtotal (<span id="checkoutItemCount">0</span> items)</dt>
+                        <dd>₹<span id="checkoutSubtotal">0</span></dd>
+                    </div>
+
+                    <div>
+                        <dt>Delivery</dt>
+                        <dd>Free</dd>
+                    </div>
+
+                    <div class="grand">
+                        <dt>Total</dt>
+                        <dd>₹<span id="checkoutTotal">0</span></dd>
+                    </div>
+
+                </dl>
+
+                <button type="submit" class="place-order-btn">
+                    Proceed to Payment
+                </button>
+
+                <p class="checkout-note">
+                    🔒 Secure checkout · Your details are only used for delivery.
+                </p>
+
+            </aside>
+
+        </form>
+
+    </section>
+
+
+    <script src="api.js"></script>
+
+    <script src="script.js"></script>
+
+    <script>
+        (function () {
+            function escapeCheckoutHtml(value) {
+                return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
+                    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+                });
+            }
+
+            async function renderCheckoutSummary() {
+                var box = document.getElementById("checkoutItems");
+                if (!box) return;
+
+                var items = [];
+                try {
+                    if (window.BN && BN.isLoggedIn()) {
+                        var data = await BN.getCart();
+                        items = data.items || [];
+                    } else {
+                        items = JSON.parse(localStorage.getItem("beautyNestCart")) || [];
+                    }
+                } catch (err) {
+                    items = JSON.parse(localStorage.getItem("beautyNestCart")) || [];
+                }
+
+                if (!items.length) {
+                    box.innerHTML =
+                        '<p class="checkout-empty">Your cart is empty. ' +
+                        '<a href="cart.html">Return to cart</a> to add items.</p>';
+                } else {
+                    box.innerHTML = items.map(function (item) {
+                        var qty = Number(item.quantity || 1);
+                        var price = Number(item.price) || 0;
+                        return '<div class="checkout-item">' +
+                            '<div class="checkout-item-info">' +
+                                '<span class="checkout-item-name">' + escapeCheckoutHtml(item.name) + "</span>" +
+                                '<span class="checkout-item-qty">Qty ' + qty + "</span>" +
+                            "</div>" +
+                            '<span class="checkout-item-price">₹' + (price * qty) + "</span>" +
+                        "</div>";
+                    }).join("");
+                }
+
+                var total = items.reduce(function (sum, item) {
+                    return sum + Number(item.price || 0) * Number(item.quantity || 1);
+                }, 0);
+                var count = items.reduce(function (sum, item) {
+                    return sum + Number(item.quantity || 1);
+                }, 0);
+
+                document.getElementById("checkoutSubtotal").textContent = total;
+                document.getElementById("checkoutItemCount").textContent = count;
+                document.getElementById("checkoutTotal").textContent = total;
+            }
+
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", function () {
+                    if (window.BN) BN.ready.then(renderCheckoutSummary);
+                    else renderCheckoutSummary();
+                });
+            } else if (window.BN) {
+                BN.ready.then(renderCheckoutSummary);
+            } else {
+                renderCheckoutSummary();
+            }
+        })();
+    </script>
+
+</body>
+
+</html>

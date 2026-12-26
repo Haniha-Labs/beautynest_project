@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Customer Dashboard - BeautyNest</title>
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+
+<body>
+<button onclick="window.location.href='login.html'" id="globalBackBtn" aria-label="Go back" title="Go back">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H6M12 5l-7 7 7 7"/></svg>
+    <span>Back</span>
+</button>
+<style>
+    #globalBackBtn {
+        position: fixed;
+        top: 18px;
+        left: 18px;
+        z-index: 9999;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: none;
+        background: rgba(255, 255, 255, 0.9);
+        color: #b02a5b;
+        padding: 8px 14px 8px 10px;
+        border-radius: 999px;
+        box-shadow: 0 10px 40px -20px rgba(176, 42, 91, 0.8);
+        cursor: pointer;
+        font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        font-weight: 600;
+        font-size: 0.95rem;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+    #globalBackBtn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 50px -18px rgba(176, 42, 91, 0.9);
+    }
+    @media (max-width: 640px) {
+        #globalBackBtn span { display: none; }
+        #globalBackBtn { padding: 10px; border-radius: 50%; }
+    }
+</style>
+
+    <header>
+        <h1>🌸 <img src="images/beautynest-logo.png" alt="" class="bn-inline-logo" style="height:1em;width:auto;vertical-align:-0.14em;margin-right:0.28em;border-radius:6px;display:inline-block;"> BeautyNest</h1>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="services.html">Services</a>
+            <a href="accessories.html">Accessories</a>
+            <a href="index.html" id="logoutLink">Logout</a>
+        </nav>
+    </header>
+
+    <section class="dashboard">
+
+        <h2>Welcome to Your Dashboard 💕</h2>
+        <p>Manage your bookings, orders and profile.</p>
+
+        <div class="cards">
+
+            <div class="card">
+                <h3>👤 My Profile</h3>
+                <p>View and manage your profile.</p>
+                <a href="profile.html"><button>View
+                Profile</button></a>    
+            </div>
+
+            <div class="card">
+                <h3>📅 My Bookings</h3>
+                <p>View your upcoming bookings.</p>
+                <a href="booking.html"><button>View
+                Bookings</button></a>
+            </div>
+
+            <div class="card">
+                <h3>🛍️ My Orders</h3>
+                <p>View your accessories orders.</p>
+                <a href="order-tracking.html"><button>View
+                Orders</button></a>
+            </div>
+
+            <div class="card">
+                <h3>⭐ Reviews</h3>
+                <p>Give ratings and reviews.</p>
+                <a href="review.html"><button>Give
+                Review</button></a>
+            </div>
+        <div class="card">
+    <h3>💖 Beauty Points</h3>
+
+    <p>Earn points and unlock BeautyNest rewards.</p>
+
+    <h2>
+        <span id="beautyPoints">0</span> ✨
+    </h2>
+
+    <button onclick="viewBeautyRewards()">
+        🎁 View Rewards
+    </button>
+</div>
+        </div>
+
+        <div class="booking" id="upcomingBooking">
+
+            <h2>Upcoming Booking</h2>
+
+            <p id="upService"><b>Service:</b> -</p>
+            <p id="upDate"><b>Date:</b> -</p>
+            <p id="upTime"><b>Time:</b> -</p>
+            <p id="upStatus"><b>Status:</b> -</p>
+
+        </div>
+
+        <div class="booking" id="orderHistoryBox">
+
+            <h2>My Orders 🛍️</h2>
+
+            <p class="muted" id="ordersEmpty">You have not placed any orders yet.</p>
+
+            <div id="ordersList"></div>
+
+        </div>
+
+    </section>
+
+    <script src="api.js"></script>
+    <script>
+    function formatDate(value) {
+        if (!value) return "";
+        let s = String(value).trim();
+        if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(s)) {
+            s = s.replace(" ", "T") + "Z";
+        }
+        const d = new Date(s);
+        return isNaN(d.getTime()) ? String(value).slice(0, 10) : d.toLocaleDateString("en-IN");
+    }
+
+    function escapeHtml(value) {
+        return String(value === null || value === undefined ? "" : value)
+            .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+    }
+
+    async function loadOrders() {
+        if (!BN.isLoggedIn()) return;
+        const list = document.getElementById("ordersList");
+        const empty = document.getElementById("ordersEmpty");
+        if (!list) return;
+        try {
+            const data = await BN.myOrders();
+            const orders = (data && data.orders) || [];
+            if (orders.length === 0) return;
+            if (empty) empty.style.display = "none";
+            list.innerHTML = orders.map(function (o) {
+                const items = (o.items || []).map(function (i) {
+                    return escapeHtml(i.name) + " ×" + i.quantity;
+                }).join(", ");
+                return '<div class="order-history-item">' +
+                    "<p><b>" + escapeHtml(o.code) + "</b> " +
+                    '<span class="order-status">' + escapeHtml(o.status) + "</span></p>" +
+                    '<p>Items: ' + (items || "-") + "</p>" +
+                    "<p>Total: ₹" + o.total + " • " + formatDate(o.created_at) + "</p>" +
+                "</div>";
+            }).join("");
+        } catch (err) {
+            // ignore
+        }
+    }
+
+    async function loadDashboard() {
+        if (!BN.isLoggedIn()) return;
+
+        try {
+            const rewards = await BN.rewards();
+            const pointsEl = document.getElementById("beautyPoints");
+            if (pointsEl) pointsEl.textContent = rewards.points;
+        } catch (err) {
+            // ignore
+        }
+
+        try {
+            const { bookings } = await BN.myBookings();
+            if (bookings && bookings.length) {
+                const b = bookings[0];
+                document.getElementById("upService").innerHTML = "<b>Service:</b> " + b.service;
+                document.getElementById("upDate").innerHTML = "<b>Date:</b> " + (b.date || "-");
+                document.getElementById("upTime").innerHTML = "<b>Time:</b> " + (b.time || "-");
+                document.getElementById("upStatus").innerHTML = "<b>Status:</b> " + b.status;
+            }
+        } catch (err) {
+            // ignore
+        }
+    }
+
+    function viewBeautyRewards() {
+        window.location.href = "reward-animation.html";
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        BN.ready.then(loadDashboard);
+        BN.ready.then(loadOrders);
+        var logout = document.getElementById("logoutLink");
+        if (logout) {
+            logout.addEventListener("click", function (e) {
+                e.preventDefault();
+                BN.logout().then(function () {
+                    window.location.href = "index.html";
+                });
+            });
+        }
+    });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | BeautyNest</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --rose: #d63384;
+            --rose-light: #f7d6e5;
+            --rose-deep: #b02a5b;
+            --cream: #fff7fa;
+            --text-primary: #3b2c35;
+            --text-secondary: #6b5a63;
+            --border: #f0d6e2;
+        }
+
+        * {
+            font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #fff3f8 0%, #f8f6fb 55%, #f5f3fa 100%);
+            min-height: 100vh;
+            margin: 0;
+            color: var(--text-primary);
+        }
+
+        header {
+            background: linear-gradient(120deg, rgba(214, 51, 132, 0.95) 0%, rgba(176, 42, 91, 0.95) 100%);
+            box-shadow: 0 18px 40px -24px rgba(176, 42, 91, 0.9);
+            color: #fff;
+            text-align: center;
+            padding: 28px 16px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        header p {
+            margin: 8px 0 0;
+            opacity: 0.9;
+            font-weight: 500;
+        }
+
+        .profile-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 28px;
+            padding: clamp(20px, 6vw, 64px) 16px 80px;
+        }
+
+        .profile-hero-card {
+            position: relative;
+            width: min(1080px, 94vw);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 247, 250, 0.98) 100%);
+            border-radius: 28px;
+            box-shadow: 0 60px 120px -80px rgba(176, 42, 91, 0.9);
+            border: 1px solid rgba(214, 51, 132, 0.12);
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: minmax(280px, 340px) 1fr;
+            gap: 0;
+        }
+
+        .profile-hero-card::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at top right, rgba(214, 51, 132, 0.08) 0%, transparent 55%);
+            pointer-events: none;
+        }
+
+        .hero-sidebar {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 18px;
+            padding: clamp(36px, 8vw, 64px) clamp(24px, 6vw, 44px);
+            background: radial-gradient(circle at top, rgba(247, 214, 229, 0.6) 0%, rgba(255, 255, 255, 0.9) 100%);
+        }
+
+        .avatar-ring {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            padding: 6px;
+            background: conic-gradient(from 180deg, rgba(214, 51, 132, 0.9), rgba(249, 168, 212, 0.8), rgba(214, 51, 132, 0.9));
+            box-shadow: 0 40px 80px -50px rgba(176, 42, 91, 0.9);
+        }
+
+        .avatar-ring::after {
+            content: "";
+            position: absolute;
+            inset: 10px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #fff 0%, #fff7fa 100%);
+        }
+
+        .avatar-initials {
+            position: absolute;
+            inset: 10px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(3rem, 8vw, 4.2rem);
+            font-weight: 700;
+            color: var(--rose-deep);
+            text-transform: uppercase;
+            z-index: 1;
+            letter-spacing: 0.12em;
+        }
+
+        .sidebar-name {
+            font-size: clamp(1.6rem, 4vw, 2.2rem);
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .sidebar-email {
+            margin: -10px 0 0;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .sidebar-badge {
+            margin-top: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 999px;
+            background: linear-gradient(120deg, rgba(214, 51, 132, 0.16) 0%, rgba(249, 168, 212, 0.18) 100%);
+            color: var(--rose-deep);
+            font-weight: 600;
+            font-size: 0.98rem;
+        }
+
+        .sidebar-badge-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--rose);
+            box-shadow: 0 0 0 6px rgba(214, 51, 132, 0.12);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+            padding: clamp(32px, 8vw, 64px);
+        }
+
+        .content-header {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .content-eyebrow {
+            text-transform: uppercase;
+            letter-spacing: 0.4em;
+            font-size: 0.8rem;
+            color: var(--rose);
+            font-weight: 600;
+        }
+
+        .content-title {
+            margin: 0;
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .content-subtitle {
+            margin: 0;
+            color: var(--text-secondary);
+            max-width: 620px;
+            line-height: 1.8;
+        }
+
+        #profileStatus {
+            margin: 0;
+            min-height: 24px;
+            font-weight: 500;
+        }
+
+        .status-success {
+            color: #1f9d55;
+        }
+
+        .status-error {
+            color: #d14343;
+        }
+
+        .status-info {
+            color: var(--text-secondary);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: clamp(18px, 4vw, 26px);
+        }
+
+        .form-field {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .form-field-full {
+            grid-column: 1 / -1;
+        }
+
+        .field-label {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            font-weight: 600;
+        }
+
+        .field-hint {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .input-shell {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-shell input {
+            width: 100%;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            background: linear-gradient(#fff, #fff) padding-box, linear-gradient(120deg, rgba(214, 51, 132, 0.4), rgba(249, 168, 212, 0.25)) border-box;
+            padding: 14px 22px;
+            font-size: 1rem;
+            color: var(--text-primary);
+            box-shadow: 0 30px 60px -40px rgba(176, 42, 91, 0.8);
+            transition: box-shadow 160ms ease, transform 160ms ease, border-color 160ms ease;
+        }
+
+        .input-shell input::placeholder {
+            color: rgba(107, 90, 99, 0.7);
+        }
+
+        .input-shell input:focus {
+            outline: none;
+            box-shadow: 0 40px 70px -40px rgba(176, 42, 91, 0.9);
+            transform: translateY(-2px);
+        }
+
+        .input-shell input[readonly] {
+            background: linear-gradient(rgba(248, 246, 251, 0.9), rgba(248, 246, 251, 0.9)) padding-box, linear-gradient(120deg, rgba(214, 51, 132, 0.25), rgba(249, 168, 212, 0.2)) border-box;
+            color: var(--text-secondary);
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .gender-shell {
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 6px;
+            border-radius: 999px;
+            background: linear-gradient(#fff, #fff) padding-box, linear-gradient(120deg, rgba(214, 51, 132, 0.4), rgba(249, 168, 212, 0.25)) border-box;
+            border: 1px solid transparent;
+            box-shadow: 0 30px 60px -40px rgba(176, 42, 91, 0.8);
+        }
+
+        .gender-option {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1 1 0;
+            justify-content: center;
+            padding: 10px 18px;
+            border-radius: 999px;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: background 160ms ease, color 160ms ease;
+        }
+
+        .gender-option input {
+            accent-color: var(--rose);
+            width: auto;
+            padding: 0;
+            margin: 0;
+            border: none;
+            border-radius: 0;
+            background: none;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .gender-option input:focus {
+            box-shadow: none;
+            transform: none;
+        }
+
+        .gender-option:has(input:checked) {
+            background: linear-gradient(120deg, rgba(214, 51, 132, 0.14) 0%, rgba(249, 168, 212, 0.18) 100%);
+            color: var(--rose-deep);
+            font-weight: 600;
+        }
+
+        .gender-option:has(input:disabled) {
+            cursor: not-allowed;
+        }
+
+        .gender-shell:has(input:disabled) {
+            background: linear-gradient(rgba(248, 246, 251, 0.9), rgba(248, 246, 251, 0.9)) padding-box, linear-gradient(120deg, rgba(214, 51, 132, 0.25), rgba(249, 168, 212, 0.2)) border-box;
+            box-shadow: none;
+            opacity: 0.9;
+        }
+
+        .actions-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .actions-note {
+            color: var(--text-secondary);
+            max-width: 420px;
+        }
+
+        .save-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            border: none;
+            border-radius: 999px;
+            padding: 14px 38px;
+            background: linear-gradient(120deg, var(--rose) 0%, var(--rose-deep) 100%);
+            color: #fff;
+            font-weight: 600;
+            font-size: 1rem;
+            letter-spacing: 0.02em;
+            box-shadow: 0 40px 70px -40px rgba(176, 42, 91, 0.95);
+            cursor: pointer;
+            transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+        }
+
+        .save-button:hover:not(:disabled) {
+            transform: translateY(-4px);
+            box-shadow: 0 50px 80px -40px rgba(176, 42, 91, 0.98);
+        }
+
+        .save-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .button-arrow {
+            font-size: 1.2rem;
+            transition: transform 160ms ease;
+        }
+
+        .save-button:hover:not(:disabled) .button-arrow {
+            transform: translateX(4px);
+        }
+
+        .nav-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--rose-deep);
+            font-weight: 600;
+        }
+
+        .nav-link-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        @media (max-width: 980px) {
+            .profile-hero-card {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-sidebar {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+                text-align: center;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<button onclick="history.back()" id="globalBackBtn" aria-label="Go back" title="Go back">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H6M12 5l-7 7 7 7"/></svg>
+    <span>Back</span>
+</button>
+<style>
+    #globalBackBtn {
+        position: fixed;
+        top: 18px;
+        left: 18px;
+        z-index: 9999;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: none;
+        background: rgba(255, 255, 255, 0.9);
+        color: #b02a5b;
+        padding: 8px 14px 8px 10px;
+        border-radius: 999px;
+        box-shadow: 0 10px 40px -20px rgba(176, 42, 91, 0.8);
+        cursor: pointer;
+        font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        font-weight: 600;
+        font-size: 0.95rem;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+    #globalBackBtn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 50px -18px rgba(176, 42, 91, 0.9);
+    }
+    @media (max-width: 640px) {
+        #globalBackBtn span { display: none; }
+        #globalBackBtn { padding: 10px; border-radius: 50%; }
+    }
+</style>
+    <header>
+        <h1><img src="images/beautynest-logo.png" alt="" class="bn-inline-logo" style="height:1em;width:auto;vertical-align:-0.14em;margin-right:0.28em;border-radius:6px;display:inline-block;"> BeautyNest</h1>
+        <p>Your personal glow, curated just for you</p>
+    </header>
+
+    <main class="profile-wrapper">
+        <section class="profile-hero-card">
+            <aside class="hero-sidebar">
+                <div class="avatar-ring">
+                    <div class="avatar-initials" id="avatarInitials">BN</div>
+                </div>
+                <div>
+                    <h2 class="sidebar-name" id="sidebarName">Your Name</h2>
+                    <p class="sidebar-email" id="sidebarEmail">you@example.com</p>
+                </div>
+                <div class="sidebar-badge">
+                    <span class="sidebar-badge-dot"></span>
+                    <span>BeautyNest Member</span>
+                </div>
+            </aside>
+
+            <div class="hero-content">
+                <div class="content-header">
+                    <span class="content-eyebrow">My Profile</span>
+                    <h3 class="content-title">Shape your BeautyNest identity</h3>
+                    <p class="content-subtitle">
+                        Details you registered with (name, email, mobile, gender) are locked.
+                        You can update your home address and PIN code here.
+                    </p>
+                </div>
+
+                <p id="profileStatus" class="status-info">Loading your profile details...</p>
+
+                <div class="form-grid">
+                    <div class="form-field">
+                        <div class="field-label">
+                            <span>Full Name</span>
+                            <span class="field-hint">Locked (registered)</span>
+                        </div>
+                        <div class="input-shell">
+                            <input type="text" id="profileName" placeholder="Enter your full name" autocomplete="name" pattern="[A-Za-z\s]+" title="Name should contain only letters and spaces" readonly>
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <div class="field-label">
+                            <span>Email Address</span>
+                            <span class="field-hint">Locked (registered)</span>
+                        </div>
+                        <div class="input-shell">
+                            <input type="email" id="profileEmail" placeholder="Enter your email" autocomplete="email" readonly>
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <div class="field-label">
+                            <span>Mobile Number</span>
+                            <span class="field-hint">Locked (registered)</span>
+                        </div>
+                        <div class="input-shell">
+                            <input type="text" id="profilePhone" placeholder="Enter your phone number" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" title="Phone number should contain only digits (0-9)" autocomplete="tel" readonly>
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <div class="field-label">
+                            <span>Gender</span>
+                            <span class="field-hint">Locked (registered)</span>
+                        </div>
+                        <div class="input-shell gender-shell">
+                            <label class="gender-option">
+                                <input type="radio" name="profileGender" value="male" disabled>
+                                <span>Male</span>
+                            </label>
+                            <label class="gender-option">
+                                <input type="radio" name="profileGender" value="female" disabled>
+                                <span>Female</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-field form-field-full">
+                        <div class="field-label">
+                            <span>Home Address</span>
+                            <span class="field-hint">For doorstep appointments</span>
+                        </div>
+                        <div class="input-shell">
+                            <input type="text" id="profileAddress" placeholder="House No., Street, Area, Landmark" pattern="[A-Za-z0-9\s,.\-/#]+" title="Address can contain letters, numbers, spaces, commas, dots, hyphens, slashes, and #" autocomplete="street-address" oninput="this.value = this.value.replace(/[^A-Za-z0-9\s,.\-\/#]/g, '')">
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <div class="field-label">
+                            <span>PIN Code</span>
+                            <span class="field-hint">6-digit code</span>
+                        </div>
+                        <div class="input-shell">
+                            <input type="text" id="profilePincode" placeholder="Enter your PIN code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" title="PIN code should contain only digits" autocomplete="postal-code" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="actions-row">
+                    <p class="actions-note">Changes reflect across bookings, orders, and contact forms instantly.</p>
+                    <button id="saveProfileBtn" type="button" class="save-button">
+                        <span>Save Profile</span>
+                        <span class="button-arrow">→</span>
+                    </button>
+                </div>
+
+                <a class="nav-link" href="customer-dashboard.html">
+                    <span class="nav-link-dot"></span>
+                    <span>Back to Dashboard</span>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <script src="api.js"></script>
+    <script>
+        function setStatus(message, type) {
+            const status = document.getElementById("profileStatus");
+            status.textContent = message;
+            status.classList.remove("status-success", "status-error", "status-info");
+            if (type === "success") {
+                status.classList.add("status-success");
+            } else if (type === "error") {
+                status.classList.add("status-error");
+            } else {
+                status.classList.add("status-info");
+            }
+        }
+
+        function updateSidebar(user) {
+            const fullName = user.name || "BeautyNest Member";
+            const email = user.email || "you@example.com";
+            document.getElementById("sidebarName").textContent = fullName;
+            document.getElementById("sidebarEmail").textContent = email;
+            const initials = fullName
+                .split(/\s+/)
+                .filter(Boolean)
+                .slice(0, 2)
+                .map(part => part[0].toUpperCase())
+                .join("") || "BN";
+            document.getElementById("avatarInitials").textContent = initials;
+        }
+
+        async function loadProfile() {
+            const status = document.getElementById("profileStatus");
+            if (!window.BN || !BN.isLoggedIn()) {
+                setStatus("Please log in to view and edit your profile.", "error");
+                return;
+            }
+            try {
+                const { user } = await BN.getProfile();
+                document.getElementById("profileName").value = user.name || "";
+                document.getElementById("profileEmail").value = user.email || "";
+                document.getElementById("profilePhone").value = user.phone || "";
+                document.getElementById("profileAddress").value = user.address || "";
+                document.getElementById("profilePincode").value = user.pincode || "";
+                if (user.gender) {
+                    const g = document.querySelector('input[name="profileGender"][value="' + user.gender + '"]');
+                    if (g) g.checked = true;
+                }
+                updateSidebar(user);
+                setStatus("Registered details are locked. You can update your address and PIN code below.", "info");
+            } catch (err) {
+                setStatus(err.message || "Could not load profile.", "error");
+            }
+        }
+
+        document.getElementById("saveProfileBtn").addEventListener("click", async function () {
+            const status = document.getElementById("profileStatus");
+
+            if (!window.BN || !BN.isLoggedIn()) {
+                setStatus("Please log in first. Redirecting to login...", "error");
+                window.location.href = "login.html";
+                return;
+            }
+
+            const address = document.getElementById("profileAddress").value.trim();
+            const pincode = document.getElementById("profilePincode").value.trim();
+
+            if (address && !/^[A-Za-z0-9\s,.\-\/#]+$/.test(address)) {
+                setStatus("Address can contain only letters, numbers, spaces, commas, dots, hyphens, slashes and #.", "error");
+                return;
+            }
+            if (pincode && !/^[0-9]{6}$/.test(pincode)) {
+                setStatus("PIN code should contain only 6 digits.", "error");
+                return;
+            }
+
+            try {
+                const result = await BN.saveProfile({
+                    address: address,
+                    pincode: pincode
+                });
+                if (result && result.user) {
+                    updateSidebar(result.user);
+                }
+                setStatus("Profile saved successfully! ✨", "success");
+            } catch (err) {
+                setStatus(err.message || "Failed to save profile.", "error");
+            }
+        });
+
+        document.addEventListener("DOMContentLoaded", function () {
+            if (window.BN) {
+                BN.ready.then(loadProfile);
+            } else {
+                setStatus("API not available. Please open via http://localhost:3000.", "error");
+            }
+        });
+    </script>
+</body>
+</html>

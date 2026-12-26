@@ -1,0 +1,26 @@
+# Dependencies & environment
+node_modules/
+.env
+.env.*
+
+# Runtime SQLite database files (auto-created and seeded on npm start)
+backend/data/*.db
+backend/data/*.db-wal
+backend/data/*.db-shm
+
+# OS & personal shortcut files
+.DS_Store
+Thumbs.db
+*.lnk
+
+# Temporary / generated archives & report binaries
+*.zip
+*.bin
+*.docx
+extracted_*
+report_build/
+
+# Accidental Windows Downloads folders inside images/
+Downloads/
+desktop.ini
+*.exe

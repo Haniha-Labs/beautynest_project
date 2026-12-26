@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard · BeautyNest</title>
+    <link rel="stylesheet" href="dashboard.css">
+    <style>
+        :root {
+            --plum:#5b1640;
+            --berry:#7a2455;
+            --magenta:#9b356c;
+            --rose:#c64288;
+            --pink:#edb0cc;
+            --blush:#f8ddea;
+            --soft:#fff7fb;
+            --gold:#e5a72f;
+            --green:#18733b;
+            --ink:#3d2233;
+            --muted:#8a6b7b;
+            --line:#f0d5e3;
+            --shadow:0 12px 30px rgba(122,36,85,.12);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(1200px 500px at 100% -10%, #ffe3f1 0%, transparent 60%),
+                radial-gradient(900px 500px at -10% 110%, #ffeadf 0%, transparent 55%),
+                linear-gradient(160deg, #fff9fc 0%, #fbeef5 100%);
+            min-height: 100vh;
+        }
+
+        a { color: inherit; }
+
+        /* ---------------- layout ---------------- */
+        .layout { display: flex; min-height: 100vh; }
+
+        .sidebar {
+            width: 248px;
+            flex: 0 0 248px;
+            background: linear-gradient(170deg, var(--berry) 0%, var(--plum) 60%, #3f0e2c 100%);
+            color: #fff;
+            padding: 26px 18px;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+        .brand .mark {
+            width: 42px; height: 42px; border-radius: 13px;
+            display: grid; place-items: center; font-size: 22px;
+            background: linear-gradient(140deg, var(--rose), #ff9ecb);
+            box-shadow: 0 8px 18px rgba(0,0,0,.25);
+        }
+        .brand h1 { font-size: 18px; margin: 0; letter-spacing: .2px; }
+        .brand span { display: block; font-size: 11px; opacity: .75; letter-spacing: 2px; text-transform: uppercase; }
+
+        .side-label {
+            font-size: 11px; text-transform: uppercase; letter-spacing: 1.6px;
+            opacity: .55; margin: 18px 10px 6px;
+        }
+
+        .side-nav { display: flex; flex-direction: column; gap: 4px; }
+        .side-nav a {
+            display: flex; align-items: center; gap: 11px;
+            padding: 10px 12px; border-radius: 12px;
+            text-decoration: none; font-size: 14px; color: #ffe6f2;
+            transition: background .18s, transform .18s;
+        }
+        .side-nav a .ic { width: 20px; text-align: center; font-size: 15px; }
+        .side-nav a:hover { background: rgba(255,255,255,.12); transform: translateX(3px); }
+        .side-nav a.active { background: linear-gradient(120deg, rgba(255,255,255,.22), rgba(255,255,255,.08)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+
+        .side-foot { margin-top: auto; }
+        .side-foot a {
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            text-decoration: none; color: #fff; font-size: 14px;
+            padding: 11px; border-radius: 12px;
+            background: linear-gradient(120deg, var(--rose), var(--gold));
+            box-shadow: 0 10px 22px rgba(0,0,0,.28);
+        }
+        .side-foot a:hover { filter: brightness(1.06); }
+
+        /* ---------------- main ---------------- */
+        .content { flex: 1; min-width: 0; padding: 26px 30px 70px; }
+
+        .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+        .topbar h2 { margin: 0; font-size: 24px; letter-spacing: .2px; }
+        .topbar .sub { color: var(--muted); font-size: 13px; margin-top: 3px; }
+        .user-chip {
+            display: inline-flex; align-items: center; gap: 10px;
+            background: #fff; border: 1px solid var(--line);
+            padding: 8px 14px 8px 8px; border-radius: 999px; box-shadow: var(--shadow);
+            font-size: 13px;
+        }
+        .user-chip .av {
+            width: 32px; height: 32px; border-radius: 50%;
+            display: grid; place-items: center; color: #fff; font-weight: 700;
+            background: linear-gradient(140deg, var(--magenta), var(--rose));
+        }
+        .user-chip b { color: var(--berry); }
+
+        /* ---------------- summary ---------------- */
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 14px;
+            margin: 22px 0 6px;
+        }
+        .stat {
+            position: relative; background: #fff; border-radius: 16px;
+            padding: 16px 16px 14px; box-shadow: var(--shadow);
+            border: 1px solid #fdeef5; overflow: hidden;
+            transition: transform .18s, box-shadow .18s;
+        }
+        .stat:hover { transform: translateY(-3px); box-shadow: 0 16px 34px rgba(122,36,85,.18); }
+        .stat::after {
+            content: ""; position: absolute; inset: 0 auto 0 0; width: 4px;
+            background: linear-gradient(180deg, var(--rose), var(--gold));
+        }
+        .stat .ico { font-size: 18px; }
+        .stat .num { font-size: 26px; font-weight: 800; color: var(--berry); line-height: 1.15; margin-top: 6px; }
+        .stat .lbl { font-size: 12px; color: var(--muted); text-transform: capitalize; margin-top: 2px; letter-spacing: .3px; }
+        .stat.revenue::after { background: linear-gradient(180deg, var(--green), #37b36e); }
+        .stat.revenue .num { color: var(--green); }
+
+        /* ---------------- panels ---------------- */
+        .panel {
+            background: #fff; border-radius: 18px; padding: 18px 20px 8px;
+            box-shadow: var(--shadow); border: 1px solid #fdeef5;
+            margin-top: 22px; overflow: hidden;
+        }
+        .panel-head { display: flex; align-items: center; gap: 11px; margin-bottom: 12px; }
+        .panel-head .ic {
+            width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center;
+            font-size: 16px; background: linear-gradient(140deg, var(--blush), #ffe1f0);
+        }
+        .panel-head h3 { margin: 0; font-size: 16px; color: var(--berry); }
+        .panel-head .count { margin-left: auto; font-size: 12px; color: var(--muted); }
+
+        .table-scroll { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+        thead th {
+            text-align: left; padding: 10px 12px; white-space: nowrap;
+            font-size: 11.5px; letter-spacing: .8px; text-transform: uppercase;
+            color: var(--berry); background: linear-gradient(180deg, #fff4fa, #ffe9f4);
+            border-bottom: 1px solid var(--line);
+        }
+        tbody td { padding: 11px 12px; border-bottom: 1px solid #fbeaf2; vertical-align: middle; }
+        tbody tr { transition: background .15s; }
+        tbody tr:hover { background: #fff7fb; }
+        tbody tr:last-child td { border-bottom: none; }
+
+        /* ---------------- controls ---------------- */
+        select, input[type="number"] {
+            font: inherit; font-size: 13px; color: var(--ink);
+            padding: 7px 10px; border-radius: 10px;
+            border: 1px solid var(--line); background: #fffdfe;
+            outline: none; transition: border .15s, box-shadow .15s;
+        }
+        select:focus, input[type="number"]:focus {
+            border-color: var(--rose); box-shadow: 0 0 0 3px rgba(198,66,136,.15);
+        }
+
+        button {
+            font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+            color: #fff; border: none; padding: 8px 14px; border-radius: 10px;
+            background: linear-gradient(120deg, var(--magenta), var(--rose));
+            box-shadow: 0 6px 14px rgba(155,53,108,.28);
+            transition: transform .15s, filter .15s;
+        }
+        button:hover { transform: translateY(-1px); filter: brightness(1.05); }
+        button:active { transform: translateY(0); }
+        button.danger { background: linear-gradient(120deg, #c0392b, #e05243); box-shadow: 0 6px 14px rgba(192,57,43,.28); }
+
+        .role-pill, .badge {
+            display: inline-block; padding: 3px 10px; border-radius: 999px;
+            font-size: 11.5px; font-weight: 700; letter-spacing: .3px; text-transform: capitalize;
+        }
+        .role-admin { background: #fbe3f1; color: var(--rose); }
+        .role-provider { background: #e6ecff; color: #3852b5; }
+        .role-customer { background: #eee7f7; color: #6b3fa0; }
+
+        .badge.amber { background: #fdf1d8; color: #a5731a; }
+        .badge.blue  { background: #e2ecff; color: #2f57c9; }
+        .badge.purple{ background: #f0e4fb; color: #7a3fb0; }
+        .badge.indigo{ background: #e6e4ff; color: #4b46c4; }
+        .badge.green { background: #dff3e6; color: var(--green); }
+        .badge.red   { background: #fde4e1; color: #c0392b; }
+        .badge.grey  { background: #eef0f3; color: #5c6470; }
+
+        .muted { color: var(--muted); }
+        .empty { padding: 18px 6px 22px; text-align: center; color: var(--muted); font-size: 13.5px; }
+
+        /* ---------------- access notice ---------------- */
+        .notice {
+            max-width: 460px; margin: 12vh auto; text-align: center;
+            background: #fff; padding: 38px 30px; border-radius: 22px;
+            box-shadow: 0 20px 50px rgba(122,36,85,.18); border: 1px solid #fdeef5;
+        }
+        .notice .lock {
+            width: 74px; height: 74px; margin: 0 auto 16px; border-radius: 22px;
+            display: grid; place-items: center; font-size: 34px; color: #fff;
+            background: linear-gradient(140deg, var(--magenta), var(--rose));
+            box-shadow: 0 14px 30px rgba(155,53,108,.35);
+        }
+        .notice h2 { margin: 0 0 6px; color: var(--berry); }
+        .notice a { text-decoration: none; }
+
+        .hidden { display: none !important; }
+
+        /* ---------------- responsive ---------------- */
+        @media (max-width: 880px) {
+            .layout { flex-direction: column; }
+            .sidebar { position: static; width: auto; flex: none; height: auto; border-radius: 0 0 22px 22px; }
+            .side-nav { flex-direction: row; flex-wrap: wrap; }
+            .side-label { display: none; }
+            .side-foot { margin-top: 10px; }
+            .content { padding: 20px 16px 60px; }
+        }
+    </style>
+</head>
+
+<body>
+<button onclick="history.back()" id="globalBackBtn" aria-label="Go back" title="Go back">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H6M12 5l-7 7 7 7"/></svg>
+    <span>Back</span>
+</button>
+<style>
+    #globalBackBtn {
+        position: fixed;
+        top: 18px;
+        left: 18px;
+        z-index: 9999;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: none;
+        background: rgba(255, 255, 255, 0.9);
+        color: #b02a5b;
+        padding: 8px 14px 8px 10px;
+        border-radius: 999px;
+        box-shadow: 0 10px 40px -20px rgba(176, 42, 91, 0.8);
+        cursor: pointer;
+        font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        font-weight: 600;
+        font-size: 0.95rem;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+    #globalBackBtn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 50px -18px rgba(176, 42, 91, 0.9);
+    }
+    @media (max-width: 640px) {
+        #globalBackBtn span { display: none; }
+        #globalBackBtn { padding: 10px; border-radius: 50%; }
+    }
+</style>
+
+    <div class="layout">
+
+        <!-- ============ SIDEBAR ============ -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="mark">🌸</div>
+                <div>
+                    <h1><img src="images/beautynest-logo.png" alt="" class="bn-inline-logo" style="height:1em;width:auto;vertical-align:-0.14em;margin-right:0.28em;border-radius:6px;display:inline-block;"> BeautyNest</h1>
+                    <span>Admin</span>
+                </div>
+            </div>
+
+            <div class="side-label">Manage</div>
+            <nav class="side-nav">
+                <a href="#sec-overview" class="active"><span class="ic">📊</span> Overview</a>
+                <a href="#sec-users"><span class="ic">👥</span> Users</a>
+                <a href="#sec-provider-requests"><span class="ic">🛡️</span> Provider Requests</a>
+                <a href="#sec-orders"><span class="ic">📦</span> Orders</a>
+                <a href="#sec-bookings"><span class="ic">📅</span> Bookings</a>
+                <a href="#sec-inventory"><span class="ic">💍</span> Inventory</a>
+                <a href="#sec-messages"><span class="ic">✉️</span> Messages</a>
+                <a href="#sec-reviews"><span class="ic">⭐</span> Reviews</a>
+            </nav>
+
+            <div class="side-foot">
+                <a href="index.html" id="logoutLink"><span>⎋</span> Logout</a>
+            </div>
+        </aside>
+
+        <!-- ============ MAIN ============ -->
+        <main class="content">
+
+            <!-- access notice -->
+            <div class="notice" id="notice">
+                <div class="lock">🔒</div>
+                <h2>Admin access required</h2>
+                <p class="muted">Please sign in with an admin account to manage BeautyNest.</p>
+                <a href="login.html"><button>Go to Login</button></a>
+            </div>
+
+            <!-- dashboard -->
+            <div class="hidden" id="adminArea">
+
+                <div class="topbar">
+                    <div>
+                        <h2>Dashboard Overview</h2>
+                        <div class="sub">A live snapshot of BeautyNest activity.</div>
+                    </div>
+                    <div class="user-chip">
+                        <span class="av" id="adminInitial">A</span>
+                        <span>Signed in as <b id="adminName">-</b></span>
+                        <button type="button" id="refreshBtn" style="margin-left:6px;">⟳ Refresh</button>
+                    </div>
+                </div>
+
+                <section id="sec-overview">
+                    <div class="summary" id="summary"></div>
+                </section>
+
+                <section class="panel" id="sec-users">
+                    <div class="panel-head"><div class="ic">👥</div><h3>Users</h3><span class="count" id="usersCount"></span></div>
+                    <div class="table-scroll">
+                        <table>
+                            <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Points</th><th>Action</th></tr></thead>
+                            <tbody id="usersBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="panel" id="sec-provider-requests">
+                    <div class="panel-head"><div class="ic">🛡️</div><h3>Provider Requests</h3><span class="count" id="providerRequestsCount"></span></div>
+                    <div class="table-scroll">
+                        <table>
+                            <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Requested</th><th>Action</th></tr></thead>
+                            <tbody id="providerRequestsBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="panel" id="sec-orders">
+                    <div class="panel-head"><div class="ic">📦</div><h3>Orders</h3><span class="count" id="ordersCount"></span></div>
+                    <div class="table-scroll">
+                        <table>
+                            <thead><tr><th>Code</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th>Action</th></tr></thead>
+                            <tbody id="ordersBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="panel" id="sec-bookings">
+                    <div class="panel-head"><div class="ic">📅</div><h3>Bookings</h3><span class="count" id="bookingsCount"></span></div>
+                    <div class="table-scroll">
+                        <table>
+                            <thead><tr><th>Code</th><th>Customer</th><th>Service</th><th>Date</th><th>Time</th><th>Status</th><th>Action</th></tr></thead>
+                            <tbody id="bookingsBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="panel" id="sec-inventory">
+                    <div class="panel-head"><div class="ic">💍</div><h3>Accessory Inventory</h3><span class="count" id="stockCount"></span></div>
+                    <div class="table-scroll">
+                        <table>
+                            <thead><tr><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Action</th></tr></thead>
+                            <tbody id="stockBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="panel" id="sec-messages">
+                    <div class="panel-head"><div class="ic">✉️</div><h3>Contact Messages</h3><span class="count" id="messagesCount"></span></div>
+                    <div class="table-scroll">
+                        <table>
+                            <thead><tr><th>Name</th><th>Email</th><th>Subject</th><th>Message</th><th>Action</th></tr></thead>
+                            <tbody id="messagesBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="panel" id="sec-reviews">
+                    <div class="panel-head"><div class="ic">⭐</div><h3>Reviews</h3><span class="count" id="reviewsCount"></span></div>
+                    <div class="table-scroll">
+                        <table>
+                            <thead><tr><th>Name</th><th>Service</th><th>Rating</th><th>Review</th><th>Action</th></tr></thead>
+                            <tbody id="reviewsBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="api.js"></script>
+    <script>
+        var ORDER_STATUSES = ["Placed", "Confirmed", "Preparing", "Out for Delivery", "Delivered"];
+        var BOOKING_STATUSES = ["Pending", "Accepted", "In Progress", "Completed", "Rejected"];
+        var ROLES = ["customer", "provider", "admin"];
+
+        var STAT_ICONS = {
+            users: "👥", customers: "🛍️", providers: "💅", providerRequests: "🛡️", services: "✨", accessories: "💍",
+            bookings: "📅", orders: "📦", reviews: "⭐", messages: "✉️", quotes: "💬",
+            packages: "🎁", passes: "🎟️", swaps: "🔄", splits: "➗", designs: "🎨",
+            redemptions: "🏆", revenue: "💰", points: "💖"
+        };
+
+        function esc(value) {
+            return String(value === null || value === undefined ? "" : value)
+                .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function options(list, selected, classFn) {
+            return list.map(function (v) {
+                var cls = classFn ? " class=\"" + classFn(v) + "\"" : "";
+                return '<option value="' + v + '"' + cls + (v === selected ? " selected" : "") + ">" + v + "</option>";
+            }).join("");
+        }
+
+        function roleClass(role) {
+            return role === "admin" ? "role-pill role-admin"
+                : role === "provider" ? "role-pill role-provider"
+                : "role-pill role-customer";
+        }
+
+        function approvalClass(value) {
+            var s = String(value || "approved").toLowerCase();
+            if (s === "pending") return "amber";
+            if (s === "rejected") return "red";
+            return "green";
+        }
+
+        async function loadSummary() {
+            var el = document.getElementById("summary");
+            try {
+                var data = await BN.adminSummary();
+                var s = data.summary;
+                var keys = ["users", "customers", "providers", "providerRequests", "services", "accessories",
+                            "bookings", "orders", "reviews", "messages", "quotes",
+                            "packages", "passes", "swaps", "splits", "designs", "redemptions",
+                            "revenue", "points"];
+                el.innerHTML = keys.map(function (k) {
+                    var label = k === "revenue" ? "Revenue (₹)" : k;
+                    var extra = k === "revenue" ? " revenue" : "";
+                    return '<div class="stat' + extra + '">' +
+                        '<div class="ico">' + (STAT_ICONS[k] || "•") + "</div>" +
+                        '<div class="num">' + esc(s[k]) + "</div>" +
+                        '<div class="lbl">' + esc(label) + "</div>" +
+                    "</div>";
+                }).join("");
+            } catch (err) {
+                el.innerHTML = '<p class="muted empty">Could not load summary: ' + esc(err.message) + "</p>";
+            }
+        }
+
+        async function loadUsers() {
+            var body = document.getElementById("usersBody");
+            try {
+                var data = await BN.adminUsers();
+                document.getElementById("usersCount").textContent = data.users.length + " total";
+                body.innerHTML = data.users.map(function (u) {
+                    return "<tr>" +
+                        "<td class=\"muted\">#" + u.id + "</td>" +
+                        "<td><b>" + esc(u.name) + "</b></td>" +
+                        "<td>" + esc(u.email) + "</td>" +
+                        '<td><span class="' + roleClass(u.role) + '">' + esc(u.role) + "</span></td>" +
+                        '<td><span class="badge ' + approvalClass(u.approval_status) + '">' + esc(u.approval_status || "approved") + "</span></td>" +
+                        "<td>" + u.points + "</td>" +
+                        "<td>" +
+                            '<select id="role-' + u.id + '">' + options(ROLES, u.role) + "</select> " +
+                            '<button onclick="saveRole(' + u.id + ')">Save</button>' +
+                            (u.role === "admin" ? "" : ' <button class="danger" onclick="removeUser(' + u.id + ')">Delete</button>') +
+                        "</td>" +
+                    "</tr>";
+                }).join("") || emptyRow(7, "No users yet.");
+            } catch (err) {
+                body.innerHTML = emptyRow(7, err.message);
+            }
+        }
+
+        async function loadProviderRequests() {
+            var body = document.getElementById("providerRequestsBody");
+            if (!body) return;
+            try {
+                var data = await BN.adminProviderRequests();
+                document.getElementById("providerRequestsCount").textContent =
+                    data.requests.length + " pending";
+                body.innerHTML = data.requests.map(function (r) {
+                    return "<tr>" +
+                        "<td><b>" + esc(r.name) + "</b></td>" +
+                        '<td class="muted">' + esc(r.email) + "</td>" +
+                        "<td>" + esc(r.phone || "—") + "</td>" +
+                        '<td class="muted">' + esc(r.created_at || "—") + "</td>" +
+                        "<td>" +
+                            '<button onclick="approveProvider(' + r.id + ')">Approve</button> ' +
+                            '<button class="danger" onclick="rejectProvider(' + r.id + ')">Reject</button>' +
+                        "</td>" +
+                    "</tr>";
+                }).join("") || emptyRow(5, "No pending provider requests.");
+            } catch (err) {
+                body.innerHTML = emptyRow(5, err.message);
+            }
+        }
+
+        async function approveProvider(id) {
+            if (!confirm("Accept this user as a service provider? They will receive a message in their dashboard and can log in immediately.")) return;
+            try {
+                await BN.reviewProviderRequest(id, "approve");
+                await loadProviderRequests();
+                await loadUsers();
+                await loadSummary();
+            } catch (err) { alert(err.message); }
+        }
+
+        async function rejectProvider(id) {
+            if (!confirm("Reject this service provider request?")) return;
+            try {
+                await BN.reviewProviderRequest(id, "reject");
+                await loadProviderRequests();
+                await loadSummary();
+            } catch (err) { alert(err.message); }
+        }
+
+        async function loadOrders() {
+            var body = document.getElementById("ordersBody");
+            try {
+                var data = await BN.adminOrders();
+                document.getElementById("ordersCount").textContent = data.orders.length + " total";
+                body.innerHTML = data.orders.map(function (o) {
+                    var items = (o.items || []).map(function (i) {
+                        return i.name + " ×" + i.quantity;
+                    }).join(", ");
+                    var payStatus = o.payment_status || "Pending";
+                    var payBadge = payStatus === "Paid" ? "green" : payStatus === "Failed" ? "red" : "amber";
+                    var payCell = '<span class="badge ' + payBadge + '">' + esc(payStatus) + "</span>" +
+                        (o.payment_method ? '<br><small class="muted">' + esc(o.payment_method) + "</small>" : "");
+                    return "<tr>" +
+                        "<td><b>" + esc(o.code) + "</b></td>" +
+                        "<td>" + esc(o.name) + "</td>" +
+                        '<td class="muted">' + esc(items) + "</td>" +
+                        "<td><b>₹" + o.total + "</b></td>" +
+                        "<td>" + payCell + "</td>" +
+                        '<td><select id="order-' + o.id + '">' + options(ORDER_STATUSES, o.status, statusClass) + "</select> " +
+                        '<span class="badge ' + statusClass(o.status) + '" id="orderbadge-' + o.id + '">' + esc(o.status) + "</span></td>" +
+                        "<td><button onclick=\"saveOrderStatus(" + o.id + ")\">Update</button></td>" +
+                    "</tr>";
+                }).join("") || emptyRow(7, "No orders yet.");
+            } catch (err) {
+                body.innerHTML = emptyRow(7, err.message);
+            }
+        }
+
+        async function loadBookings() {
+            var body = document.getElementById("bookingsBody");
+            try {
+                var data = await BN.providerBookings();
+                document.getElementById("bookingsCount").textContent = data.bookings.length + " total";
+                body.innerHTML = data.bookings.map(function (b) {
+                    return "<tr>" +
+                        "<td><b>" + esc(b.code) + "</b></td>" +
+                        "<td>" + esc(b.name) + "</td>" +
+                        "<td>" + esc(b.service) + "</td>" +
+                        '<td class="muted">' + esc(b.date || "—") + "</td>" +
+                        '<td class="muted">' + esc(b.time || "—") + "</td>" +
+                        '<td><select id="booking-' + b.id + '">' + options(BOOKING_STATUSES, b.status, statusClass) + "</select> " +
+                        '<span class="badge ' + statusClass(b.status) + '" id="bookingbadge-' + b.id + '">' + esc(b.status) + "</span></td>" +
+                        "<td><button onclick=\"saveBookingStatus(" + b.id + ")\">Update</button></td>" +
+                    "</tr>";
+                }).join("") || emptyRow(7, "No bookings yet.");
+            } catch (err) {
+                body.innerHTML = emptyRow(7, err.message);
+            }
+        }
+
+        async function loadStock() {
+            var body = document.getElementById("stockBody");
+            try {
+                var data = await BN.accessories();
+                document.getElementById("stockCount").textContent = data.accessories.length + " items";
+                body.innerHTML = data.accessories.map(function (a) {
+                    var low = a.stock <= 3;
+                    return "<tr>" +
+                        "<td><b>" + esc(a.name) + "</b></td>" +
+                        '<td class="muted">' + esc(a.category) + "</td>" +
+                        "<td>₹" + a.price + "</td>" +
+                        '<td><input type="number" min="0" id="stock-' + a.id + '" value="' + a.stock + '" style="width:74px;">' +
+                        (low ? ' <span class="badge red">Low</span>' : "") + "</td>" +
+                        "<td><button onclick=\"saveStock(" + a.id + ")\">Save</button></td>" +
+                    "</tr>";
+                }).join("") || emptyRow(5, "No accessories.");
+            } catch (err) {
+                body.innerHTML = emptyRow(5, err.message);
+            }
+        }
+
+        async function loadMessages() {
+            var body = document.getElementById("messagesBody");
+            try {
+                var data = await BN.adminMessages();
+                document.getElementById("messagesCount").textContent = data.messages.length + " total";
+                body.innerHTML = data.messages.map(function (m) {
+                    return "<tr>" +
+                        "<td><b>" + esc(m.name) + "</b></td>" +
+                        '<td class="muted">' + esc(m.email) + "</td>" +
+                        "<td>" + esc(m.subject || "—") + "</td>" +
+                        '<td class="muted">' + esc(m.message) + "</td>" +
+                        "<td><button class=\"danger\" onclick=\"removeMessage(" + m.id + ")\">Delete</button></td>" +
+                    "</tr>";
+                }).join("") || emptyRow(5, "No messages yet.");
+            } catch (err) {
+                body.innerHTML = emptyRow(5, err.message);
+            }
+        }
+
+        async function loadReviews() {
+            var body = document.getElementById("reviewsBody");
+            try {
+                var data = await BN.adminReviews();
+                document.getElementById("reviewsCount").textContent = data.reviews.length + " total";
+                body.innerHTML = data.reviews.map(function (r) {
+                    var stars = "";
+                    for (var i = 0; i < 5; i++) stars += i < r.rating ? "★" : "☆";
+                    return "<tr>" +
+                        "<td><b>" + esc(r.name) + "</b></td>" +
+                        '<td class="muted">' + esc(r.service || "—") + "</td>" +
+                        '<td style="color:#e5a72f;letter-spacing:1px;">' + stars + "</td>" +
+                        '<td class="muted">' + esc(r.review) + "</td>" +
+                        "<td><button class=\"danger\" onclick=\"removeReview(" + r.id + ")\">Delete</button></td>" +
+                    "</tr>";
+                }).join("") || emptyRow(5, "No reviews yet.");
+            } catch (err) {
+                body.innerHTML = emptyRow(5, err.message);
+            }
+        }
+
+        function emptyRow(cols, msg) {
+            return '<tr><td colspan="' + cols + '" class="empty">' + esc(msg) + "</td></tr>";
+        }
+
+        function statusClass(v) {
+            var s = String(v || "").toLowerCase();
+            if (["pending", "sent", "placed", "requested", "submitted", "created"].indexOf(s) !== -1) return "amber";
+            if (["accepted", "confirmed", "active"].indexOf(s) !== -1) return "blue";
+            if (["in progress", "preparing"].indexOf(s) !== -1) return "purple";
+            if (["out for delivery"].indexOf(s) !== -1) return "indigo";
+            if (["completed", "delivered"].indexOf(s) !== -1) return "green";
+            if (["rejected", "cancelled", "canceled"].indexOf(s) !== -1) return "red";
+            return "grey";
+        }
+
+        async function saveRole(id) {
+            var role = document.getElementById("role-" + id).value;
+            try { await BN.setUserRole(id, role); await loadUsers(); await loadSummary(); }
+            catch (err) { alert(err.message); }
+        }
+        async function removeUser(id) {
+            if (!confirm("Delete this user?")) return;
+            try { await BN.deleteUser(id); await loadUsers(); await loadSummary(); }
+            catch (err) { alert(err.message); }
+        }
+        async function saveOrderStatus(id) {
+            var status = document.getElementById("order-" + id).value;
+            try {
+                await BN.setOrderStatus(id, status);
+                var badge = document.getElementById("orderbadge-" + id);
+                if (badge) { badge.textContent = status; badge.className = "badge " + statusClass(status); }
+            } catch (err) { alert(err.message); }
+        }
+        async function saveBookingStatus(id) {
+            var status = document.getElementById("booking-" + id).value;
+            try {
+                await BN.setBookingStatus(id, status);
+                var badge = document.getElementById("bookingbadge-" + id);
+                if (badge) { badge.textContent = status; badge.className = "badge " + statusClass(status); }
+            } catch (err) { alert(err.message); }
+        }
+        async function saveStock(id) {
+            var stock = document.getElementById("stock-" + id).value;
+            try { await BN.setAccessoryStock(id, Number(stock)); await loadStock(); }
+            catch (err) { alert(err.message); }
+        }
+        async function removeMessage(id) {
+            if (!confirm("Delete this message?")) return;
+            try { await BN.deleteMessage(id); await loadMessages(); await loadSummary(); }
+            catch (err) { alert(err.message); }
+        }
+        async function removeReview(id) {
+            if (!confirm("Delete this review?")) return;
+            try { await BN.deleteReview(id); await loadReviews(); await loadSummary(); }
+            catch (err) { alert(err.message); }
+        }
+
+        function showAdmin(user) {
+            document.getElementById("notice").classList.add("hidden");
+            document.getElementById("adminArea").classList.remove("hidden");
+            document.getElementById("adminName").textContent = user.name;
+            document.getElementById("adminInitial").textContent = (user.name || "A").charAt(0).toUpperCase();
+            loadSummary();
+            loadUsers();
+            loadProviderRequests();
+            loadOrders();
+            loadBookings();
+            loadStock();
+            loadMessages();
+            loadReviews();
+        }
+
+        function refreshAll() {
+            loadSummary();
+            loadUsers();
+            loadProviderRequests();
+            loadOrders();
+            loadBookings();
+            loadStock();
+            loadMessages();
+            loadReviews();
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            BN.ready.then(function (user) {
+                if (user && user.role === "admin") {
+                    showAdmin(user);
+                }
+            });
+
+            var refresh = document.getElementById("refreshBtn");
+            if (refresh) {
+                refresh.addEventListener("click", function () {
+                    refresh.disabled = true;
+                    refresh.textContent = "⟳ Refreshing…";
+                    refreshAll();
+                    setTimeout(function () {
+                        refresh.disabled = false;
+                        refresh.textContent = "⟳ Refresh";
+                    }, 700);
+                });
+            }
+
+            var logout = document.getElementById("logoutLink");
+            if (logout) {
+                logout.addEventListener("click", function (e) {
+                    e.preventDefault();
+                    BN.logout().then(function () {
+                        window.location.href = "index.html";
+                    });
+                });
+            }
+        });
+    </script>
+
+</body>
+</html>

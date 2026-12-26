@@ -1,0 +1,16 @@
+{
+  "name": "beautynest-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zero-dependency Node.js + SQLite backend for BeautyNest (serves the frontend and the REST API on one origin).",
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "seed": "node seed.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

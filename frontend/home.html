@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>BeautyNest</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Icons -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<body>
+<button onclick="history.back()" id="globalBackBtn" aria-label="Go back" title="Go back">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H6M12 5l-7 7 7 7"/></svg>
+    <span>Back</span>
+</button>
+<style>
+    #globalBackBtn {
+        position: fixed;
+        top: 18px;
+        left: 18px;
+        z-index: 9999;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: none;
+        background: rgba(255, 255, 255, 0.9);
+        color: #b02a5b;
+        padding: 8px 14px 8px 10px;
+        border-radius: 999px;
+        box-shadow: 0 10px 40px -20px rgba(176, 42, 91, 0.8);
+        cursor: pointer;
+        font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        font-weight: 600;
+        font-size: 0.95rem;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+    #globalBackBtn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 50px -18px rgba(176, 42, 91, 0.9);
+    }
+    @media (max-width: 640px) {
+        #globalBackBtn span { display: none; }
+        #globalBackBtn { padding: 10px; border-radius: 50%; }
+    }
+</style>
+
+<!-- ================= HERO SECTION ================= -->
+
+<header class="hero">
+
+    <!-- BeautyNest creative decorations -->
+
+<div class="nail-decoration nail-one">🌸</div>
+<div class="nail-decoration nail-two">🌸</div>
+
+<div class="mehendi-decoration mehendi-one">🌸</div>
+<div class="mehendi-decoration mehendi-two">🌸</div>
+
+<div class="accessory-decoration accessory-one">
+    <span class="jewel-ring"></span>
+    <span class="jewel-shine">🌸</span>
+</div>
+
+<div class="beauty-spark spark-one"></div>
+<div class="beauty-spark spark-two"></div>
+<div class="beauty-spark spark-three">🌸</div>
+<div class="beauty-petal petal-one">🌸</div>
+<div class="beauty-petal petal-two">🌸</div>
+
+<img src="images/logo.png"
+     alt="BeautyNest Logo"
+     class="beautynest-logo">
+
+</header>
+
+
+<!-- ================= NAVIGATION ================= -->
+
+<nav class="navbar">
+
+    <ul class="nav-links">
+
+        <li>
+            <a href="home.html" class="active">
+                <i class="fa-solid fa-house"></i>
+                <span>Home</span>
+            </a>
+        </li>
+
+        <li>
+            <a href="services.html">
+                <i class="fa-solid fa-grip"></i>
+                <span>Services</span>
+            </a>
+        </li>
+
+        <li>
+            <a href="login.html">
+                <i class="fa-solid fa-user"></i>
+                <span>Login</span>
+            </a>
+        </li>
+
+        <li>
+            <a href="register.html">
+                <i class="fa-solid fa-user-plus"></i>
+                <span>Register</span>
+            </a>
+        </li>
+
+        <li>
+            <a href="booking.html">
+                <i class="fa-solid fa-calendar-days"></i>
+                <span>Booking</span>
+            </a>
+        </li>
+
+        <li>
+            <a href="accessories.html">
+                <i class="fa-solid fa-bag-shopping"></i>
+                <span>Accessories</span>
+            </a>
+        </li>
+
+        <li>
+            <a href="review.html">
+                <i class="fa-solid fa-star"></i>
+                <span>Reviews</span>
+            </a>
+        </li>
+
+        <li>
+            <a href="contact.html">
+                <i class="fa-solid fa-phone"></i>
+                <span>Contact Us</span>
+            </a>
+        </li>
+
+        <li>
+            <a href="customer-dashboard.html">
+                <i class="fa-solid fa-gauge-high"></i>
+                <span>Customer Dashboard</span>
+            </a>
+        </li>
+        <li>
+            <a href="provider-dashboard.html">
+                <i class="fa-solid fa-gauge-high"></i>
+                <span>Provider Dashboard</span>
+            </a>
+            </li>
+        <li>
+            <a href="admin-dashboard.html">
+                <i class="fa-solid fa-user-shield"></i>
+                <span>Admin Dashboard</span>
+            </a>
+            </li>
+    </ul>
+
+</nav>
+
+
+<!-- ================= WELCOME SECTION ================= -->
+
+<section class="welcome">
+
+    <div class="welcome-container">
+
+        <h2>Beauty & Care, Delivered to Your Doorstep</h2>
+
+        <p>
+            Enjoy beautiful nail art, mehendi services and beauty accessories
+            from the comfort of your home.
+        </p>
+
+        <a href="booking.html" class="book-btn">
+            <i class="fa-solid fa-calendar-days"></i>
+            Book a Service
+        </a>
+
+    </div>
+
+</section>
+
+
+<!-- ================= SERVICES ================= -->
+
+<section class="services-section">
+
+    <h2>Our Services</h2>
+
+    <div class="section-decoration">
+        ─── ❀ ───
+    </div>
+
+    <div class="services-grid">
+
+        <!-- Nail Art -->
+
+        <div class="service-card">
+
+            <div class="service-icon">
+                <i class="fa-solid fa-paintbrush"></i>
+            </div>
+
+            <div>
+                <h3>Nail Art</h3>
+
+                <p>
+                    Beautiful and creative nail art designs
+                    delivered to your doorstep.
+                </p>
+
+                <a href="services.html">
+                    Book Now →
+                </a>
+            </div>
+
+        </div>
+
+
+        <!-- Mehendi -->
+
+        <div class="service-card">
+
+            <div class="service-icon mehendi-icon">
+                ❀
+            </div>
+
+            <div>
+                <h3>Mehendi</h3>
+
+                <p>
+                    Beautiful mehendi designs for weddings,
+                    festivals and special occasions.
+                </p>
+
+                <a href="services.html">
+                    Book Now →
+                </a>
+            </div>
+
+        </div>
+
+
+        <!-- Accessories -->
+
+        <div class="service-card">
+
+            <div class="service-icon">
+                <i class="fa-solid fa-bag-shopping"></i>
+            </div>
+
+            <div>
+                <h3>Beauty Accessories</h3>
+
+                <p>
+                    Explore and order beautiful beauty
+                    accessories delivered to your home.
+                </p>
+
+                <a href="accessories.html">
+                    Shop Now →
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+<!-- ================= WHY CHOOSE BEAUTYNEST ================= -->
+
+<section class="why-beautynest">
+
+    <h2>Why Choose BeautyNest?</h2>
+
+    <div class="why-decoration">
+        ✦ ─── ♡ ─── ✦
+    </div>
+
+    <p class="why-intro">
+        We bring beauty, comfort and convenience right to your doorstep.
+    </p>
+
+    <div class="why-grid">
+
+        <div class="why-card"
+        onclick="showFeature('doorstep')">
+            <div class="why-icon">
+                <i class="fa-solid fa-house"></i>
+            </div>
+
+            <h3>At Your Doorstep</h3>
+
+            <p>
+                Enjoy professional beauty services from the comfort of your home.
+            </p>
+        </div>
+
+
+        <div class="why-card"
+        onclick="showFeature('design')">
+            <div class="why-icon">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+            </div>
+
+            <h3>Choose Your Design</h3>
+
+            <p>
+                Select your favourite nail art and mehendi designs before booking.
+            </p>
+        </div>
+
+
+        <div class="why-card" onclick="showComfort()">
+
+    <div class="why-icon">
+        <i class="fa-solid fa-heart"></i>
+    </div>
+
+    <h3>Comfort & Convenience</h3>
+
+    <p>
+        No salon visit needed. Book your beauty service easily from home.
+    </p>
+
+</div>
+
+
+        <div class="why-card"
+        onclick="showFeature('accessories')">
+            <div class="why-icon">
+                <i class="fa-solid fa-gem"></i>
+            </div>
+
+            <h3>Beauty Accessories</h3>
+
+            <p>
+                Explore beautiful accessories and get them delivered to your home.
+            </p>
+        </div>
+
+    </div>
+
+</section>
+<!-- Custom Design Feature -->
+<section class="custom-design-home">
+    <h2>✨ Create Your Own Design</h2>
+
+    <p>
+        Have your own nail art or mehendi design?
+        Upload it, preview it, lock your design and book your service!
+    </p>
+
+    <a href="custom-design.html" class="design-btn">
+        Upload Your Design
+    </a>
+</section>
+
+<section class="previous-look-home">
+
+    <h2>✨ Previous Look Recreation</h2>
+
+    <p>
+        Loved your previous BeautyNest look?
+        Recreate it again!
+    </p>
+
+    <a href="previous-look.html">
+        ✨ Recreate My Previous Look
+    </a>
+
+</section>
+
+<!-- BEAUTY COLOR MATCH -->
+
+<div class="feature-card">
+
+    <div class="feature-icon">
+        🎨
+    </div>
+
+    <h3>Beauty Color Match</h3>
+
+    <p>
+        Choose your favorite color and discover
+        matching Nail Art, Mehendi and Accessories.
+    </p>
+
+    <a href="beauty-color-match.html" class="feature-btn">
+        Find My Match
+    </a>
+
+</div>
+<!-- BEAUTY CALENDAR -->
+
+<div class="feature-card">
+
+    <div class="feature-icon">
+        📅
+    </div>
+
+    <h3>Beauty Calendar</h3>
+
+    <p>
+        View your BeautyNest appointments,
+        orders and upcoming beauty plans in one calendar.
+    </p>
+
+    <a href="beauty-calendar.html" class="feature-btn">
+        Open Calendar
+    </a>
+
+</div>
+<!-- SERVICE AREA CHECKER -->
+
+<div class="feature-card">
+
+    <div class="feature-icon">
+        📍
+    </div>
+
+    <h3>Service Area Checker</h3>
+
+    <p>
+        Check whether BeautyNest services are
+        available in your area before booking.
+    </p>
+
+    <a href="service-area.html" class="feature-btn">
+        Check My Area
+    </a>
+
+</div>
+<!-- DIGITAL BEAUTY RECEIPT -->
+
+<div class="feature-card">
+
+    <div class="feature-icon">
+        🧾
+    </div>
+
+    <h3>Digital Beauty Receipt</h3>
+
+    <p>
+        View your BeautyNest order details,
+        payment status and total amount in one receipt.
+    </p>
+
+    <a href="beauty-receipt.html" class="feature-btn">
+        View Receipt
+    </a>
+
+</div>
+
+<div class="feature-card">
+    <h3>✨ <img src="images/beautynest-logo.png" alt="" class="bn-inline-logo" style="height:1em;width:auto;vertical-align:-0.14em;margin-right:0.28em;border-radius:6px;display:inline-block;"> BeautyNest Pass</h3>
+
+    <p>
+        Get special benefits and offers on your favourite BeautyNest services.
+    </p>
+
+    <a href="beautynest-pass.html">
+        <button>Explore BeautyNest Pass</button>
+    </a>
+</div>
+<div class="feature-card">
+
+    <h3>💬 Custom Quote Negotiation</h3>
+
+    <p>
+        Request a customized quote for your special beauty needs.
+    </p>
+
+    <a href="custom-quote.html">
+        <button>Request Custom Quote</button>
+    </a>
+
+</div>
+<div class="feature-card">
+    <h3>⏳ Beauty Countdown</h3>
+
+    <p>
+        See how much time is left until your BeautyNest appointment.
+    </p>
+
+    <a href="beauty-countdown.html">
+        <button>View Beauty Countdown</button>
+    </a>
+</div>
+<div class="feature-card">
+
+    <h3>💳 Split Payment for Group Booking</h3>
+
+    <p>
+        Split your group booking amount easily among all members.
+    </p>
+
+    <a href="split-payment.html">
+        <button>Split Payment</button>
+    </a>
+
+</div>
+<div class="feature-card">
+
+    <h3> <img src="images/beautynest-logo.png" alt="" class="bn-inline-logo" style="height:1em;width:auto;vertical-align:-0.14em;margin-right:0.28em;border-radius:6px;display:inline-block;"> BeautyNest Package</h3>
+
+    <p>
+        Create your own beauty package by choosing
+        your favourite services.
+    </p>
+
+    <a href="beautynest-package.html">
+        <button>
+            ✨ Create Your Package
+        </button>
+    </a>
+
+</div>
+
+<!-- Footer -->
+    <footer>
+
+        <h3><img src="images/beautynest-logo.png" alt="" class="bn-inline-logo" style="height:1em;width:auto;vertical-align:-0.14em;margin-right:0.28em;border-radius:6px;display:inline-block;"> BeautyNest</h3>
+
+        <p>
+            Nail Art • Mehendi • Beauty Accessories
+        </p>
+
+        <p>
+            © 2026 BeautyNest. All rights reserved.
+        </p>
+
+    </footer>
+    <!-- Feature Popup -->
+<div id="featurePopup" class="feature-popup">
+    <div class="popup-content">
+        <span class="close-popup" onclick="closeFeature()">×</span>
+
+        <div id="popupIcon" class="popup-icon"></div>
+        <h2 id="popupTitle"></h2>
+        <p id="popupText"></p>
+    </div>
+</div>
+
+<script src="api.js"></script>
+<script>
+function showFeature(feature) {
+
+    const popup = document.getElementById("featurePopup");
+    const title = document.getElementById("popupTitle");
+    const text = document.getElementById("popupText");
+    const icon = document.getElementById("popupIcon");
+
+    if (feature === "doorstep") {
+
+        icon.innerHTML = "🏠";
+        title.innerHTML = "At Your Doorstep";
+        text.innerHTML =
+        "BeautyNest brings professional nail art and mehendi services directly to your home. Choose your service, select your date and time, and enjoy your beauty service from the comfort of your home.";
+
+    } else if (feature === "design") {
+
+        icon.innerHTML = "✨";
+        title.innerHTML = "Choose Your Design";
+        text.innerHTML =
+        "Explore our beautiful nail art and mehendi designs before booking. Choose the design you love and get your selected design at home.";
+
+    } else if (feature === "comfort") {
+
+        icon.innerHTML = "💗";
+        title.innerHTML = "Comfort & Convenience";
+        text.innerHTML =
+        "No salon visit is needed. Book your beauty service from home and enjoy a comfortable, convenient and relaxing experience at your preferred time.";
+
+    } else if (feature === "accessories") {
+
+        icon.innerHTML = "💍";
+        title.innerHTML = "Beauty Accessories";
+        text.innerHTML =
+        "Explore beautiful beauty accessories from BeautyNest and get them conveniently delivered to your home.";
+    }
+
+    popup.style.display = "flex";
+}
+function showComfort() {
+
+    const popup = document.getElementById("featurePopup");
+    const title = document.getElementById("popupTitle");
+    const text = document.getElementById("popupText");
+    const icon = document.getElementById("popupIcon");
+
+    icon.innerHTML = "💗";
+    title.innerHTML = "Comfort & Convenience";
+    text.innerHTML = "No salon visit is needed. Book your beauty service from home and enjoy a comfortable, convenient and relaxing experience at your preferred time.";
+
+    popup.style.display = "flex";
+}
+
+function closeFeature() {
+    document.getElementById("featurePopup").style.display = "none";
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    if (!window.BN) return;
+    BN.ready.then(function (user) {
+        const loginLink = document.querySelector('a[href="login.html"]');
+        const dashLink = Array.from(
+            document.querySelectorAll('a[href="customer-dashboard.html"]')
+        ).find(function (link) {
+            return /Customer Dashboard/i.test(link.textContent);
+        });
+        if (user && loginLink) {
+            loginLink.setAttribute("href", "profile.html");
+            const label = loginLink.querySelector("span");
+            if (label) label.textContent = "My Profile";
+        }
+        if (user && dashLink) {
+            const label = dashLink.querySelector("span");
+            if (label) label.textContent = user.role === "provider" ? "Provider Dashboard" : "My Dashboard";
+            if (user.role === "provider") dashLink.setAttribute("href", "provider-dashboard.html");
+        }
+    });
+});
+</script>
+</body>
+
+</html>

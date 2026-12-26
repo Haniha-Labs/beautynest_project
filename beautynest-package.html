@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>BeautyNest Package</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #fff5f8;
+        }
+
+        .package-header {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .package-header h1 {
+            font-size: 32px;
+        }
+
+        .package-container {
+            max-width: 650px;
+            margin: 20px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+
+        .package-item {
+            margin: 15px 0;
+            padding: 18px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+        }
+
+        .package-item label {
+            cursor: pointer;
+            font-size: 17px;
+        }
+
+        .package-item input {
+            margin-right: 10px;
+        }
+
+        .package-summary {
+            margin-top: 30px;
+            padding: 25px;
+            text-align: center;
+            border-radius: 12px;
+            background: #fff0f5;
+        }
+
+        .package-summary button,
+        .package-success button {
+            padding: 12px 22px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .package-success {
+            margin-top: 25px;
+            padding: 25px;
+            text-align: center;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+        }
+
+    </style>
+
+</head>
+
+<body>
+<button onclick="history.back()" id="globalBackBtn" aria-label="Go back" title="Go back">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H6M12 5l-7 7 7 7"/></svg>
+    <span>Back</span>
+</button>
+<style>
+    #globalBackBtn {
+        position: fixed;
+        top: 18px;
+        left: 18px;
+        z-index: 9999;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: none;
+        background: rgba(255, 255, 255, 0.9);
+        color: #b02a5b;
+        padding: 8px 14px 8px 10px;
+        border-radius: 999px;
+        box-shadow: 0 10px 40px -20px rgba(176, 42, 91, 0.8);
+        cursor: pointer;
+        font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        font-weight: 600;
+        font-size: 0.95rem;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+    #globalBackBtn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 50px -18px rgba(176, 42, 91, 0.9);
+    }
+    @media (max-width: 640px) {
+        #globalBackBtn span { display: none; }
+        #globalBackBtn { padding: 10px; border-radius: 50%; }
+    }
+</style>
+
+    <div class="package-header">
+
+        <h1>🎁 <img src="images/beautynest-logo.png" alt="" class="bn-inline-logo" style="height:1em;width:auto;vertical-align:-0.14em;margin-right:0.28em;border-radius:6px;display:inline-block;"> BeautyNest Package</h1>
+
+        <p>
+            Create your own beauty package by selecting your favourite services.
+        </p>
+
+    </div>
+
+
+    <div class="package-container">
+
+        <h2>✨ Select Your Services</h2>
+
+
+        <!-- Nail Art -->
+
+        <div class="package-item">
+
+            <label>
+
+                <input type="checkbox"
+                       value="299"
+                       data-name="Nail Art"
+                       onchange="calculatePackage()">
+
+                💅 Nail Art - ₹299
+
+            </label>
+
+        </div>
+
+
+        <!-- Mehendi -->
+
+        <div class="package-item">
+
+            <label>
+
+                <input type="checkbox"
+                       value="399"
+                       data-name="Mehendi"
+                       onchange="calculatePackage()">
+
+                🌿 Mehendi - ₹399
+
+            </label>
+
+        </div>
+
+
+        <!-- Accessories -->
+
+        <div class="package-item">
+
+            <label>
+
+                <input type="checkbox"
+                       value="199"
+                       data-name="Beauty Accessories"
+                       onchange="calculatePackage()">
+
+                💎 Beauty Accessories - ₹199
+
+            </label>
+
+        </div>
+
+
+        <!-- Package Summary -->
+
+        <div class="package-summary">
+
+            <h2>🛍️ Your Package</h2>
+
+            <div id="selectedItems">
+                No services selected yet.
+            </div>
+
+            <h2>
+                Total Amount: ₹<span id="totalAmount">0</span>
+            </h2>
+
+            <button type="button"
+                    onclick="createPackage()">
+
+                ✨ Create My Package
+
+            </button>
+
+        </div>
+
+
+        <!-- Success message is EMPTY initially -->
+
+        <div id="packageMessage"></div>
+
+
+    </div>
+
+
+    <script src="api.js"></script>
+
+    <script>
+
+        function calculatePackage() {
+
+            const selectedServices =
+                document.querySelectorAll(
+                    '.package-item input:checked'
+                );
+
+            let total = 0;
+
+            let itemsHTML = "";
+
+
+            selectedServices.forEach(function(service) {
+
+                total =
+                    total + Number(service.value);
+
+                itemsHTML +=
+                    "<p>✔️ " +
+                    service.dataset.name +
+                    " - ₹" +
+                    service.value +
+                    "</p>";
+
+            });
+
+
+            if (selectedServices.length === 0) {
+
+                itemsHTML =
+                    "No services selected yet.";
+
+            }
+
+
+            document.getElementById("selectedItems")
+                .innerHTML = itemsHTML;
+
+
+            document.getElementById("totalAmount")
+                .innerHTML = total;
+
+        }
+
+
+        function createPackage() {
+
+            const selectedServices =
+                document.querySelectorAll(
+                    '.package-item input:checked'
+                );
+
+
+            const message =
+                document.getElementById("packageMessage");
+
+
+            if (selectedServices.length === 0) {
+
+                message.innerHTML =
+                    "<p>Please select at least one service first.</p>";
+
+                return;
+
+            }
+
+
+            const total =
+                document.getElementById("totalAmount")
+                .innerText;
+
+            const items = [];
+
+            selectedServices.forEach(function (service) {
+
+                items.push({
+                    name: service.dataset.name,
+                    price: Number(service.value)
+                });
+
+            });
+
+            function showSuccess(savedTotal) {
+
+                message.innerHTML = `
+
+                    <div class="package-success">
+
+                        <h2>
+                            🎉 Package Created Successfully!
+                        </h2>
+
+                        <p>
+                            Your BeautyNest package has been created.
+                        </p>
+
+                        <h3>
+                            Total Package Amount: ₹${savedTotal}
+                        </h3>
+
+                        <button type="button"
+                                onclick="window.location.href='booking.html'">
+
+                            📅 Continue to Booking
+
+                        </button>
+
+                    </div>
+
+                `;
+
+            }
+
+            if (window.BN) {
+
+                BN.createPackage({ name: "Custom Package", items: items })
+                    .then(function (res) {
+                        showSuccess(res.package.total);
+                    })
+                    .catch(function () {
+                        showSuccess(total);
+                    });
+
+            } else {
+
+                showSuccess(total);
+
+            }
+
+        }
+
+    </script>
+
+</body>
+
+</html>

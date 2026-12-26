@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Swap Before Delivery | BeautyNest</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #fff5f8;
+            color: #333;
+        }
+
+        .swap-container {
+            max-width: 650px;
+            margin: 60px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #d65a7a;
+        }
+
+        .description {
+            text-align: center;
+            line-height: 1.6;
+            color: #666;
+        }
+
+        .upload-box {
+            margin-top: 25px;
+            padding: 20px;
+            border: 2px dashed #d65a7a;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        input[type="file"] {
+            margin-top: 15px;
+        }
+
+        
+            #imagePreview {
+    display: none;
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    margin: 15px auto;
+    border-radius: 10px;
+}
+        
+
+        #fileName {
+            margin-top: 10px;
+            color: #555;
+            font-size: 14px;
+        }
+
+        .swap-button {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            margin-top: 25px;
+            border: none;
+            border-radius: 8px;
+            background: #d65a7a;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .swap-button:hover {
+            opacity: 0.9;
+        }
+
+        .swap-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* Success message is hidden initially */
+        #swapMessage {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            background: #e8f7ed;
+            color: #267a3f;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+<button onclick="history.back()" id="globalBackBtn" aria-label="Go back" title="Go back">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H6M12 5l-7 7 7 7"/></svg>
+    <span>Back</span>
+</button>
+<style>
+    #globalBackBtn {
+        position: fixed;
+        top: 18px;
+        left: 18px;
+        z-index: 9999;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: none;
+        background: rgba(255, 255, 255, 0.9);
+        color: #b02a5b;
+        padding: 8px 14px 8px 10px;
+        border-radius: 999px;
+        box-shadow: 0 10px 40px -20px rgba(176, 42, 91, 0.8);
+        cursor: pointer;
+        font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        font-weight: 600;
+        font-size: 0.95rem;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+    #globalBackBtn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 50px -18px rgba(176, 42, 91, 0.9);
+    }
+    @media (max-width: 640px) {
+        #globalBackBtn span { display: none; }
+        #globalBackBtn { padding: 10px; border-radius: 50%; }
+    }
+</style>
+
+    <div class="swap-container">
+        <h1>Swap Before Delivery</h1>
+
+        <p class="description">
+            Changed your mind? Select an image of the item or design you would like
+            to replace before your order is delivered.
+        </p>
+
+        <div class="upload-box">
+            <h3>Upload Your Replacement Choice</h3>
+
+            <!-- Select Image -->
+            <input type="file" id="swapFile" accept="image/*">
+
+            <!-- Selected File Name -->
+            <p id="fileName"></p>
+
+            <!-- Image Preview -->
+            <img id="imagePreview" alt="Selected item preview">
+        </div>
+
+        <!-- Swap Button -->
+        <button class="swap-button" id="swapButton" disabled>
+            Swap Before Delivery
+        </button>
+
+        <!-- Success Message -->
+        <div id="swapMessage"></div>
+    </div>
+    <script src="api.js"></script>
+    <script>
+        // Get all required elements
+        const fileInput = document.getElementById("swapFile");
+        const imagePreview = document.getElementById("imagePreview");
+        const fileName = document.getElementById("fileName");
+        const swapButton = document.getElementById("swapButton");
+        const swapMessage = document.getElementById("swapMessage");
+
+        // When the user selects an image
+        fileInput.addEventListener("change", function () {
+            const file = this.files[0];
+
+            // Hide the success message when a new file is selected
+            swapMessage.style.display = "none";
+            swapMessage.textContent = "";
+
+            if (file) {
+                // Show selected file name
+                fileName.textContent = "Selected: " + file.name;
+
+                // Create and show image preview
+                const reader = new FileReader();
+
+                reader.onload = function (event) {
+                    imagePreview.src = event.target.result;
+                    imagePreview.style.display = "block";
+                };
+
+                reader.readAsDataURL(file);
+
+                // Enable the button, but DO NOT show success message yet
+                swapButton.disabled = false;
+                swapButton.textContent = "Swap Before Delivery";
+
+            } else {
+                // Reset if no file is selected
+                fileName.textContent = "";
+                imagePreview.style.display = "none";
+                swapButton.disabled = true;
+            }
+        });
+
+
+        // This runs ONLY when the user clicks the button
+        swapButton.addEventListener("click", function () {
+            const file = fileInput.files[0];
+
+            if (!file) {
+                alert("Please select an image first!");
+                return;
+            }
+
+            // Save swap request temporarily in browser
+            const swapRequest = {
+                fileName: file.name,
+                requestDate: new Date().toLocaleString(),
+                status: "Item Swapped"
+            };
+
+            localStorage.setItem(
+                "beautyNestSwapRequest",
+                JSON.stringify(swapRequest)
+            );
+
+            if (window.BN) {
+                BN.createSwap({
+                    fileName: file.name,
+                    orderCode: localStorage.getItem("latestOrderCode") || null
+                }).catch(function () {});
+            }
+
+            // Show success message ONLY AFTER button click
+            swapMessage.textContent = "🎉 Your item has been swapped successfully!";
+            swapMessage.style.display = "block";
+
+            // Update button
+            swapButton.textContent = "Item Swapped ✓";
+            swapButton.disabled = true;
+        });
+
+        
+    </script>
+</body>
+</html>

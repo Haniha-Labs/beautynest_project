@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Provider Availability - BeautyNest</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+<button onclick="history.back()" id="globalBackBtn" aria-label="Go back" title="Go back">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H6M12 5l-7 7 7 7"/></svg>
+    <span>Back</span>
+</button>
+<style>
+    #globalBackBtn {
+        position: fixed;
+        top: 18px;
+        left: 18px;
+        z-index: 9999;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: none;
+        background: rgba(255, 255, 255, 0.9);
+        color: #b02a5b;
+        padding: 8px 14px 8px 10px;
+        border-radius: 999px;
+        box-shadow: 0 10px 40px -20px rgba(176, 42, 91, 0.8);
+        cursor: pointer;
+        font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        font-weight: 600;
+        font-size: 0.95rem;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+    #globalBackBtn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 50px -18px rgba(176, 42, 91, 0.9);
+    }
+    @media (max-width: 640px) {
+        #globalBackBtn span { display: none; }
+        #globalBackBtn { padding: 10px; border-radius: 50%; }
+    }
+</style>
+
+    <!-- NAVBAR -->
+
+    <nav class="navbar">
+
+        <div class="logo-container">
+
+            <img src="images/beautynest-logo.png"
+                 alt="BeautyNest Logo"
+                 class="beautynest-logo">
+
+        </div>
+
+        <div class="nav-links">
+
+            <a href="home.html">Home</a>
+
+            <a href="services.html">Services</a>
+
+            <a href="accessories.html">Accessories</a>
+
+            <a href="booking.html">Booking</a>
+
+            <a href="cart.html">Cart</a>
+
+        </div>
+
+    </nav>
+
+
+    <!-- PROVIDER AVAILABILITY -->
+
+    <section class="provider-calendar-section">
+
+        <h1>📅 Provider Availability</h1>
+
+        <p class="calendar-subtitle">
+
+            Check available BeautyNest service providers
+            before booking your appointment.
+
+        </p>
+
+
+        <!-- PROVIDER SELECTION -->
+
+        <div class="provider-selection">
+
+            <label for="providerSelect">
+                Choose Service Provider
+            </label>
+
+            <select id="providerSelect">
+
+                <option value="">
+                    Select a provider
+                </option>
+
+                <option value="Ananya">
+                    Ananya - Nail Artist
+                </option>
+
+                <option value="Meera">
+                    Meera - Mehendi Artist
+                </option>
+
+                <option value="Kavya">
+                    Kavya - Nail Artist
+                </option>
+
+                <option value="Pooja">
+                    Pooja - Mehendi Artist
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <!-- AVAILABILITY MESSAGE -->
+
+        <div id="availabilityMessage"
+             class="availability-message">
+
+            Select a provider to view availability.
+
+        </div>
+        <div id="selectedBookingCard"
+     class="selected-booking-card">
+
+    <h3>✨ Your Selection</h3>
+
+    <p>
+        👩‍🎨 Provider:
+        <strong id="selectedProviderText">
+            Not selected
+        </strong>
+    </p>
+
+    <p>
+        📅 Date:
+        <strong id="selectedDateText">
+            Not selected
+        </strong>
+    </p>
+
+    <p>
+        🟢 Status:
+        <strong>Available</strong>
+    </p>
+
+</div>
+
+        <!-- CALENDAR -->
+
+        <div class="availability-calendar">
+
+            <h2>September 2026</h2>
+
+            <div class="calendar-grid">
+
+                <div class="calendar-day heading">Sun</div>
+                <div class="calendar-day heading">Mon</div>
+                <div class="calendar-day heading">Tue</div>
+                <div class="calendar-day heading">Wed</div>
+                <div class="calendar-day heading">Thu</div>
+                <div class="calendar-day heading">Fri</div>
+                <div class="calendar-day heading">Sat</div>
+
+
+                <!-- Empty spaces -->
+
+                <div class="calendar-day empty"></div>
+
+                <div class="calendar-day empty"></div>
+
+                <div class="calendar-day empty"></div>
+
+
+                <!-- Dates -->
+
+                <div class="calendar-day available">1</div>
+
+                <div class="calendar-day available">2</div>
+
+                <div class="calendar-day booked">3</div>
+
+                <div class="calendar-day available">4</div>
+
+                <div class="calendar-day available">5</div>
+
+                <div class="calendar-day booked">6</div>
+
+                <div class="calendar-day available">7</div>
+
+                <div class="calendar-day available">8</div>
+
+                <div class="calendar-day booked">9</div>
+
+                <div class="calendar-day available">10</div>
+
+                <div class="calendar-day available">11</div>
+
+                <div class="calendar-day booked">12</div>
+
+                <div class="calendar-day available">13</div>
+
+                <div class="calendar-day available">14</div>
+
+                <div class="calendar-day booked">15</div>
+
+                <div class="calendar-day available">16</div>
+
+                <div class="calendar-day available">17</div>
+
+                <div class="calendar-day booked">18</div>
+
+                <div class="calendar-day available">19</div>
+
+                <div class="calendar-day available">20</div>
+
+                <div class="calendar-day booked">21</div>
+
+                <div class="calendar-day available">22</div>
+
+                <div class="calendar-day available">23</div>
+
+                <div class="calendar-day booked">24</div>
+
+                <div class="calendar-day available">25</div>
+
+                <div class="calendar-day available">26</div>
+
+                <div class="calendar-day booked">27</div>
+
+                <div class="calendar-day available">28</div>
+
+                <div class="calendar-day available">29</div>
+
+                <div class="calendar-day booked">30</div>
+
+            </div>
+        <!-- TIME SLOT AVAILABILITY -->
+
+<div id="timeSlotSection" class="time-slot-section">
+
+    <h3>⏰ Available Time Slots</h3>
+
+    <p id="timeSlotMessage">
+        Select an available date to view time slots.
+    </p>
+
+    <div class="time-slots">
+
+        <button type="button" class="time-slot available-slot">
+            10:00 AM
+        </button>
+
+        <button type="button" class="time-slot booked-slot">
+            11:00 AM
+        </button>
+
+        <button type="button" class="time-slot available-slot">
+            12:00 PM
+        </button>
+
+        <button type="button" class="time-slot available-slot">
+            2:00 PM
+        </button>
+
+        <button type="button" class="time-slot booked-slot">
+            3:00 PM
+        </button>
+
+        <button type="button" class="time-slot available-slot">
+            4:00 PM
+        </button>
+
+    </div>
+
+</div>
+
+            <!-- LEGEND -->
+
+            <div class="calendar-legend">
+
+                <span>
+                    <i class="legend-box available-box"></i>
+                    Available
+                </span>
+
+                <span>
+                    <i class="legend-box booked-box"></i>
+                    Booked
+                </span>
+
+            </div>
+
+        </div>
+        
+    <button
+    type="button"
+    class="continue-booking-button"
+        
+    onclick="continueToBooking()">
+
+    💅 Continue to Booking
+
+</button>
+
+    </section>
+
+
+    <script src="api.js"></script>
+
+    <script>
+
+        const providerSelect =
+            document.getElementById("providerSelect");
+
+        const availabilityMessage =
+            document.getElementById("availabilityMessage");
+
+
+        providerSelect.addEventListener(
+            "change",
+            function () {
+
+                if (this.value === "") {
+
+                    availabilityMessage.textContent =
+                        "Select a provider to view availability.";
+
+                } else {
+
+                    availabilityMessage.textContent =
+                        "✨ " + this.value +
+                        " availability is shown below.";
+
+                }
+
+            }
+        );
+    const availableDates =
+    document.querySelectorAll(".calendar-day.available");
+
+availableDates.forEach(function(day) {
+
+    day.addEventListener("click", function() {
+
+        const provider =
+            providerSelect.value;
+
+        if (provider === "") {
+
+            availabilityMessage.textContent =
+                "🌸 Please select a provider first.";
+
+            return;
+        }
+
+        availableDates.forEach(function(date) {
+            date.classList.remove("selected-date");
+        });
+
+        this.classList.add("selected-date");
+
+        availabilityMessage.textContent =
+            "✨ " + provider +
+            " is available on September " +
+            this.textContent +
+            ". Date selected successfully!";
+            const selectedBookingCard =
+    document.getElementById("selectedBookingCard");
+
+const selectedProviderText =
+    document.getElementById("selectedProviderText");
+
+const selectedDateText =
+    document.getElementById("selectedDateText");
+
+if (selectedBookingCard) {
+
+    selectedBookingCard.classList.add("show");
+
+}
+
+if (selectedProviderText) {
+
+    selectedProviderText.textContent =
+        provider;
+
+}
+
+if (selectedDateText) {
+
+    selectedDateText.textContent =
+        "September " + this.textContent + ", 2026";
+
+}
+    const selectedDay =
+    String(this.textContent).padStart(2, "0");
+
+const selectedDate =
+    "2026-09-" + selectedDay;
+
+localStorage.setItem(
+    "beautyNestSelectedDate",
+    selectedDate
+);
+
+localStorage.setItem(
+    "beautyNestSelectedProvider",
+    provider
+);
+    });
+
+});
+// TIME SLOT SELECTION
+
+const availableTimeSlots =
+    document.querySelectorAll(".available-slot");
+
+availableTimeSlots.forEach(function(slot) {
+
+    slot.addEventListener("click", function() {
+
+        availableTimeSlots.forEach(function(time) {
+            time.classList.remove("selected-time");
+        });
+
+        this.classList.add("selected-time");
+
+        const selectedTime =
+            this.textContent.trim();
+
+        localStorage.setItem(
+            "beautyNestSelectedTime",
+            selectedTime
+        );
+
+        const timeSlotMessage =
+            document.getElementById("timeSlotMessage");
+
+        if (timeSlotMessage) {
+
+            timeSlotMessage.textContent =
+                "✨ " + selectedTime +
+                " selected for your appointment.";
+
+        }
+
+    });
+
+});
+function continueToBooking() {
+
+    const provider =
+        localStorage.getItem(
+            "beautyNestSelectedProvider"
+        );
+
+    const date =
+        localStorage.getItem(
+            "beautyNestSelectedDate"
+        );
+
+    if (!provider || !date) {
+
+        alert(
+            "🌸 Please select a provider and an available date first."
+        );
+
+        return;
+    }
+
+    window.location.href =
+        "booking.html";
+
+}
+
+        if (window.BN) {
+
+            BN.providers()
+                .then(function (res) {
+
+                    if (!res.providers || !res.providers.length) return;
+
+                    providerSelect.innerHTML =
+                        '<option value="">Select a provider</option>' +
+                        res.providers.map(function (p) {
+
+                            var label = p.name + (p.specialty ? " - " + p.specialty : "");
+
+                            return '<option value="' + p.name + '">' + label + "</option>";
+
+                        }).join("");
+
+                })
+                .catch(function () {});
+
+        }
+    </script>
+
+</body>
+
+</html>

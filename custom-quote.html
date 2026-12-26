@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>BeautyNest - Custom Quote</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<button onclick="history.back()" id="globalBackBtn" aria-label="Go back" title="Go back">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H6M12 5l-7 7 7 7"/></svg>
+    <span>Back</span>
+</button>
+<style>
+    #globalBackBtn {
+        position: fixed;
+        top: 18px;
+        left: 18px;
+        z-index: 9999;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: none;
+        background: rgba(255, 255, 255, 0.9);
+        color: #b02a5b;
+        padding: 8px 14px 8px 10px;
+        border-radius: 999px;
+        box-shadow: 0 10px 40px -20px rgba(176, 42, 91, 0.8);
+        cursor: pointer;
+        font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        font-weight: 600;
+        font-size: 0.95rem;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+    #globalBackBtn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 50px -18px rgba(176, 42, 91, 0.9);
+    }
+    @media (max-width: 640px) {
+        #globalBackBtn span { display: none; }
+        #globalBackBtn { padding: 10px; border-radius: 50%; }
+    }
+</style>
+
+    <div class="quote-header">
+
+        <h1>💬 Custom Quote Negotiation</h1>
+
+        <p>
+            Have a special request?
+            Tell us what you need and get a customized quote.
+        </p>
+
+    </div>
+
+
+    <div class="quote-container">
+
+        <h2>✨ Request Your Custom Quote</h2>
+
+        <label>Select Service</label>
+
+        <select id="quoteService">
+
+            <option value="">-- Select Service --</option>
+
+            <option value="Nail Art">Nail Art</option>
+
+            <option value="Mehendi">Mehendi</option>
+
+            <option value="Accessories">Accessories</option>
+
+        </select>
+
+
+        <label>Describe Your Requirement</label>
+
+        <textarea
+            id="quoteRequest"
+            rows="5"
+            placeholder="Example: I want a customized bridal mehendi design...">
+        </textarea>
+
+
+        <label>Your Preferred Budget</label>
+
+        <input
+            type="number"
+            id="budget"
+            placeholder="Enter your budget in ₹"
+            min="1"
+        >
+
+
+        <button type="button" onclick="requestQuote()">
+            💬 Request Custom Quote
+        </button>
+
+
+        <div id="quoteResult"></div>
+
+    </div>
+
+
+    <script src="api.js"></script>
+    <script>
+
+        let activeQuoteId = null;
+
+        async function requestQuote() {
+
+            const service =
+                document.getElementById("quoteService").value;
+
+            const request =
+                document.getElementById("quoteRequest").value;
+
+            const budget =
+                Number(document.getElementById("budget").value);
+
+            const result =
+                document.getElementById("quoteResult");
+
+
+            if (service === "" || request.trim() === "" || budget <= 0) {
+
+                alert("Please fill all the details.");
+
+                return;
+            }
+
+            let quote;
+            try {
+                const data = await BN.createQuote({
+                    service: service,
+                    request: request,
+                    budget: budget
+                });
+                quote = data.quote;
+            } catch (err) {
+                alert(err.message);
+                return;
+            }
+
+            activeQuoteId = quote.id;
+
+            result.innerHTML = `
+
+                <div class="quote-card">
+
+                    <h2>📩 Quote Request Sent!</h2>
+
+                    <p>
+                        <strong>Service:</strong>
+                        ${quote.service}
+                    </p>
+
+                    <p>
+                        <strong>Your Requirement:</strong>
+                        ${quote.request}
+                    </p>
+
+                    <p>
+                        <strong>Your Budget:</strong>
+                        ₹${quote.budget}
+                    </p>
+
+                    <hr>
+
+                    <h3>💰 Provider Quote</h3>
+
+                    <p>
+                        The service provider has suggested:
+                    </p>
+
+                    <h2>₹${quote.provider_quote}</h2>
+
+                    <button onclick="acceptQuote()">
+                        ✅ Accept Quote
+                    </button>
+
+                    <button onclick="rejectQuote()">
+                        ❌ Reject Quote
+                    </button>
+
+                </div>
+
+            `;
+        }
+
+
+        async function acceptQuote() {
+
+            if (activeQuoteId) {
+                try { await BN.updateQuote(activeQuoteId, "Accepted"); }
+                catch (err) { alert(err.message); return; }
+            }
+
+            document.getElementById("quoteResult").innerHTML = `
+
+                <div class="quote-card">
+
+                    <h2>✅ Quote Accepted!</h2>
+
+                    <p>
+                        Your customized service quote has been accepted.
+                    </p>
+
+                    <button onclick="window.location.href='booking.html'">
+                        📅 Continue to Booking
+                    </button>
+
+                </div>
+
+            `;
+        }
+
+
+        async function rejectQuote() {
+
+            if (activeQuoteId) {
+                try { await BN.updateQuote(activeQuoteId, "Rejected"); }
+                catch (err) { alert(err.message); return; }
+            }
+
+            document.getElementById("quoteResult").innerHTML = `
+
+                <div class="quote-card">
+
+                    <h2>❌ Quote Rejected</h2>
+
+                    <p>
+                        You can submit a new request with a different budget.
+                    </p>
+
+                </div>
+
+            `;
+        }
+
+    </script>
+
+</body>
+
+</html>

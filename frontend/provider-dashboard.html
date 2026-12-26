@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Provider Dashboard - BeautyNest</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #fdf5f8;
+        }
+
+        header {
+            position: relative;
+            background: #8b3a62;
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            line-height: 1.2;
+        }
+
+        .home-btn {
+            position: absolute;
+            right: 40px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: white;
+            color: #8b3a62;
+            padding: 10px 18px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .welcome {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .welcome h2 {
+            color: #8b3a62;
+            font-size: 30px;
+        }
+
+        .welcome p {
+            color: #666;
+        }
+
+        .online-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 8px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: #e7f7ee;
+            border: 1px solid rgba(24, 115, 59, 0.3);
+            color: #18733b;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .online-pill .dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #1f9d55;
+            box-shadow: 0 0 0 0 rgba(31, 157, 85, 0.55);
+            animation: onlinePulse 2s infinite;
+        }
+
+        @keyframes onlinePulse {
+            0% { box-shadow: 0 0 0 0 rgba(31, 157, 85, 0.5); }
+            70% { box-shadow: 0 0 0 8px rgba(31, 157, 85, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(31, 157, 85, 0); }
+        }
+
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .card .icon {
+            font-size: 40px;
+        }
+
+        .card h3 {
+            color: #8b3a62;
+        }
+
+        .card p {
+            color: #666;
+        }
+
+        .card button {
+            background: #8b3a62;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .card button:hover {
+            opacity: 0.85;
+        }
+
+        .booking-summary {
+            margin-top: 40px;
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .booking-summary h2 {
+            color: #8b3a62;
+        }
+
+        .booking-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .status {
+            color: #d68910;
+            font-weight: bold;
+        }
+
+        .profile-section {
+            margin-top: 40px;
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .messages-section {
+            margin-top: 30px;
+            background: white;
+            border: 1px solid #f0d5e3;
+            border-left: 5px solid #8b3a62;
+            border-radius: 15px;
+            padding: 22px 24px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .messages-section[hidden] {
+            display: none !important;
+        }
+
+        .messages-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 6px;
+        }
+
+        .messages-head h2 {
+            margin: 0;
+            color: #8b3a62;
+            font-size: 1.15rem;
+        }
+
+        .messages-count {
+            background: #8b3a62;
+            color: #fff;
+            border-radius: 999px;
+            padding: 3px 11px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .message-card {
+            margin-top: 12px;
+            padding: 14px 16px;
+            border: 1px solid #f3dbe7;
+            border-radius: 12px;
+            background: #fffafd;
+        }
+
+        .message-card.unread {
+            border-color: #d9a6c1;
+            background: #fff4f9;
+            box-shadow: 0 0 0 3px rgba(198, 66, 136, 0.08);
+        }
+
+        .message-card h3 {
+            margin: 0 0 6px;
+            color: #8b3a62;
+            font-size: 15px;
+        }
+
+        .message-card p {
+            margin: 0;
+            color: #555;
+            font-size: 14px;
+            line-height: 1.55;
+        }
+
+        .message-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 10px;
+            font-size: 12px;
+            color: #8a6b7b;
+        }
+
+        .message-read-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 999px;
+            background: #f3dbe7;
+            color: #8b3a62;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .message-read-btn:hover {
+            opacity: 0.85;
+        }
+
+        .profile-section > h2 {
+            color: #8b3a62;
+            margin: 0 0 6px;
+        }
+
+        .profile-hint {
+            color: #666;
+            font-size: 14px;
+            margin: 0 0 6px;
+        }
+
+        .profile-hint.small {
+            font-size: 13px;
+            margin: 4px 0 10px;
+        }
+
+        .profile-layout {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 25px;
+            margin-top: 14px;
+        }
+
+        .profile-form label {
+            display: block;
+            color: #8b3a62;
+            font-weight: bold;
+            font-size: 14px;
+            margin: 14px 0 6px;
+        }
+
+        .profile-form input,
+        .profile-form textarea {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #e7cad9;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .profile-form textarea {
+            resize: vertical;
+        }
+
+        .service-checklist {
+            display: grid;
+            gap: 14px;
+            max-height: 320px;
+            overflow-y: auto;
+            padding: 12px;
+            border: 1px solid #f0d5e3;
+            border-radius: 10px;
+            background: #fffafd;
+        }
+
+        .service-group h4 {
+            margin: 0 0 8px;
+            color: #8b3a62;
+            font-size: 14px;
+        }
+
+        .service-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #444;
+            padding: 4px 0;
+            cursor: pointer;
+        }
+
+        .service-option input {
+            width: auto;
+            margin: 0;
+        }
+
+        .service-option span {
+            margin-left: auto;
+            color: #8b3a62;
+            font-weight: bold;
+        }
+
+        .save-profile-btn {
+            margin-top: 18px;
+            background: #8b3a62;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .save-profile-btn:hover {
+            opacity: 0.85;
+        }
+
+        .profile-status {
+            min-height: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            margin: 12px 0 0;
+        }
+
+        .profile-status.ok {
+            color: #18733b;
+        }
+
+        .profile-status.error {
+            color: #b0183c;
+        }
+
+        .profile-preview {
+            align-self: start;
+            background: linear-gradient(135deg, #fff7fb, #fdeef6);
+            border: 1px solid #f0d5e3;
+            border-radius: 14px;
+            padding: 22px 20px;
+            text-align: center;
+        }
+
+        .profile-preview .preview-photo {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #f8ddea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            font-size: 38px;
+            font-weight: bold;
+            color: #8b3a62;
+            border: 3px solid #fff;
+            box-shadow: 0 6px 18px rgba(122, 36, 85, 0.18);
+        }
+
+        .profile-preview .preview-name {
+            color: #8b3a62;
+            margin: 0 0 6px;
+        }
+
+        .profile-preview .preview-specialty {
+            color: #666;
+            font-size: 14px;
+            margin: 0 0 4px;
+        }
+
+        .profile-preview .preview-exp {
+            color: #8b3a62;
+            font-weight: bold;
+            font-size: 14px;
+            margin: 0 0 10px;
+        }
+
+        .profile-preview .preview-bio {
+            color: #666;
+            font-size: 13px;
+            line-height: 1.5;
+            margin: 0 0 10px;
+        }
+
+        .profile-preview .preview-services {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+        }
+
+        .profile-preview .preview-tag {
+            background: #f3dbe7;
+            color: #8b3a62;
+            border-radius: 8px;
+            padding: 3px 9px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 800px) {
+            .dashboard-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-layout {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                flex-direction: column;
+                gap: 15px;
+                padding: 20px;
+            }
+
+            .home-btn {
+                position: static;
+                transform: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<button onclick="history.back()" id="globalBackBtn" aria-label="Go back" title="Go back">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H6M12 5l-7 7 7 7"/></svg>
+    <span>Back</span>
+</button>
+<style>
+    #globalBackBtn {
+        position: fixed;
+        top: 18px;
+        left: 18px;
+        z-index: 9999;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: none;
+        background: rgba(255, 255, 255, 0.9);
+        color: #b02a5b;
+        padding: 8px 14px 8px 10px;
+        border-radius: 999px;
+        box-shadow: 0 10px 40px -20px rgba(176, 42, 91, 0.8);
+        cursor: pointer;
+        font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        font-weight: 600;
+        font-size: 0.95rem;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+    #globalBackBtn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 50px -18px rgba(176, 42, 91, 0.9);
+    }
+    @media (max-width: 640px) {
+        #globalBackBtn span { display: none; }
+        #globalBackBtn { padding: 10px; border-radius: 50%; }
+    }
+</style>
+
+<header>
+
+    <h1>🌸 <img src="images/beautynest-logo.png" alt="" class="bn-inline-logo" style="height:1em;width:auto;vertical-align:-0.14em;margin-right:0.28em;border-radius:6px;display:inline-block;"> BeautyNest</h1>
+
+    <a href="login.html" class="home-btn">
+        🏠 Home
+    </a>
+
+</header>
+
+
+<div class="container">
+
+    <div class="welcome">
+
+        <h2>👩‍💼 Provider Dashboard</h2>
+
+        <p>
+            Welcome to your BeautyNest service provider dashboard.
+        </p>
+
+        <div class="online-pill" id="onlinePill" hidden>
+            <span class="dot"></span>
+            <span id="onlinePillText">Online — visible to customers</span>
+        </div>
+
+    </div>
+
+
+    <section class="messages-section" id="messagesSection" hidden>
+
+        <div class="messages-head">
+            <h2>🔔 Messages from BeautyNest</h2>
+            <span class="messages-count" id="messagesCount"></span>
+        </div>
+
+        <div id="messagesList"></div>
+
+    </section>
+
+
+    <section class="profile-section" id="profileSection">
+
+        <h2>👩‍🎨 My Profile & Services</h2>
+
+        <p class="profile-hint">
+            This profile is shown to customers when they choose you for a booking.
+        </p>
+
+        <div class="profile-layout">
+
+            <form class="profile-form" id="providerProfileForm">
+
+                <label for="profileSpecialty">Specialty</label>
+                <input type="text" id="profileSpecialty" maxlength="80" placeholder="e.g. Nail Art Specialist">
+
+                <label for="profileExperience">Years of Experience</label>
+                <input type="number" id="profileExperience" min="0" max="60" placeholder="e.g. 5">
+
+                <label for="profileImage">Profile Photo URL</label>
+                <input type="text" id="profileImage" placeholder="e.g. images/nail1.jpg">
+
+                <label for="profileBio">About You</label>
+                <textarea id="profileBio" rows="4" maxlength="600" placeholder="Tell customers about your experience and style..."></textarea>
+
+                <label>Services I Can Perform</label>
+                <p class="profile-hint small">
+                    Customers can only book you for the services you tick here. Leave all unticked to stay available for every service.
+                </p>
+
+                <div class="service-checklist" id="serviceChecklist">
+                    <p class="profile-hint small">Loading services…</p>
+                </div>
+
+                <p class="profile-status" id="profileStatus"></p>
+
+                <button type="submit" class="save-profile-btn">Save Profile & Services</button>
+
+            </form>
+
+            <aside class="profile-preview" id="profilePreview"></aside>
+
+        </div>
+
+    </section>
+
+
+    <div class="dashboard-cards">
+
+        <!-- New Bookings -->
+
+        <div class="card">
+
+            <div class="icon">📋</div>
+
+            <h3>Customer Bookings</h3>
+
+            <p>
+                View customer bookings and service requests.
+            </p>
+
+            <a href="provider-bookings.html">
+
+                <button>
+                    View Bookings
+                </button>
+
+            </a>
+
+        </div>
+
+
+        <!-- Manage Services -->
+
+        <div class="card">
+
+            <div class="icon">💅</div>
+
+            <h3>Manage Services</h3>
+
+            <p>
+                View the beauty services available to customers.
+            </p>
+
+            <button onclick="document.getElementById('profileSection').scrollIntoView({ behavior: 'smooth' })">
+                Manage Services
+            </button>
+
+        </div>
+
+
+        <!-- Booking Status -->
+
+        <div class="card">
+
+            <div class="icon">🔄</div>
+
+            <h3>Booking Status</h3>
+
+            <p>
+                Track accepted, ongoing and completed bookings.
+            </p>
+
+            <button onclick="showStatus()">
+                View Status
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- Booking Summary -->
+
+    <div class="booking-summary">
+
+        <h2>📊 Today's Booking Summary</h2>
+
+        <div class="booking-row">
+
+            <span>New Bookings</span>
+
+            <strong id="sumNew">0</strong>
+
+        </div>
+
+        <div class="booking-row">
+
+            <span>Accepted Bookings</span>
+
+            <strong id="sumAccepted">0</strong>
+
+        </div>
+
+        <div class="booking-row">
+
+            <span>Completed Bookings</span>
+
+            <strong id="sumCompleted">0</strong>
+
+        </div>
+
+        <div class="booking-row">
+
+            <span>Pending Requests</span>
+
+            <span class="status" id="sumPending">
+                0 Pending
+            </span>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script src="api.js"></script>
+<script>
+
+async function loadSummary() {
+
+    if (!BN.isLoggedIn()) return;
+
+    try {
+
+        const { summary } = await BN.providerBookings();
+
+        document.getElementById("sumNew").textContent = summary.total;
+        document.getElementById("sumAccepted").textContent = summary.accepted;
+        document.getElementById("sumCompleted").textContent = summary.completed;
+        document.getElementById("sumPending").textContent =
+            summary.pending + " Pending";
+
+    } catch (err) {
+
+        // provider account required; keep the demo values
+
+    }
+
+}
+
+var profileServices = [];
+
+function escapeHtml(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+}
+
+function selectedServiceNames() {
+    return Array.prototype.map.call(
+        document.querySelectorAll('#serviceChecklist input[type="checkbox"]:checked'),
+        function (cb) { return cb.value; }
+    );
+}
+
+function renderServiceChecklist(selected) {
+    var box = document.getElementById("serviceChecklist");
+    if (!box) return;
+    selected = selected || [];
+
+    var groups = {};
+    profileServices.forEach(function (s) {
+        (groups[s.category] = groups[s.category] || []).push(s);
+    });
+
+    box.innerHTML = Object.keys(groups).map(function (category) {
+        return '<div class="service-group"><h4>' + escapeHtml(category) + "</h4>" +
+            groups[category].map(function (s) {
+                var checked = selected.indexOf(s.name) !== -1 ? " checked" : "";
+                return '<label class="service-option">' +
+                    '<input type="checkbox" value="' + escapeHtml(s.name) + '"' + checked + ">" +
+                    "<span>" + escapeHtml(s.name) + "</span>" +
+                    "<span>₹" + escapeHtml(s.price) + "</span>" +
+                "</label>";
+            }).join("") +
+        "</div>";
+    }).join("");
+
+    box.querySelectorAll('input[type="checkbox"]').forEach(function (cb) {
+        cb.addEventListener("change", renderProfilePreview);
+    });
+}
+
+function renderProfilePreview() {
+    var box = document.getElementById("profilePreview");
+    if (!box) return;
+
+    var name = (window.BN && BN.user && BN.user.name) || "Your Name";
+    var initial = escapeHtml(name.charAt(0).toUpperCase());
+    var specialty = (document.getElementById("profileSpecialty").value || "").trim();
+    var experience = (document.getElementById("profileExperience").value || "").trim();
+    var image = (document.getElementById("profileImage").value || "").trim();
+    var bio = (document.getElementById("profileBio").value || "").trim();
+    var services = selectedServiceNames();
+
+    var photo = image
+        ? '<div class="preview-photo">' +
+              '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(name) + '"' +
+              ' style="width:100%;height:100%;border-radius:50%;object-fit:cover;"' +
+              ' onerror="this.remove()">' +
+          "</div>"
+        : '<div class="preview-photo">' + initial + "</div>";
+
+    box.innerHTML =
+        photo +
+        '<h3 class="preview-name">' + escapeHtml(name) + "</h3>" +
+        (specialty ? '<p class="preview-specialty">' + escapeHtml(specialty) + "</p>" : "") +
+        (experience ? '<p class="preview-exp">' + escapeHtml(experience) + "+ years experience</p>" : "") +
+        (bio ? '<p class="preview-bio">' + escapeHtml(bio) + "</p>" : "") +
+        (services.length
+            ? '<div class="preview-services">' +
+                  services.map(function (s) {
+                      return '<span class="preview-tag">' + escapeHtml(s) + "</span>";
+                  }).join("") +
+              "</div>"
+            : "");
+}
+
+async function loadNotifications() {
+    if (!BN.isLoggedIn()) return;
+
+    var section = document.getElementById("messagesSection");
+    var list = document.getElementById("messagesList");
+    var count = document.getElementById("messagesCount");
+    if (!section || !list) return;
+
+    try {
+        var data = await BN.notifications();
+        var notifications = data.notifications || [];
+
+        if (!notifications.length) {
+            section.hidden = true;
+            return;
+        }
+
+        section.hidden = false;
+        count.textContent = data.unread > 0 ? data.unread + " new" : "All read";
+
+        list.innerHTML = notifications.map(function (n) {
+            var unread = !n.is_read;
+            return '<article class="message-card' + (unread ? " unread" : "") + '">' +
+                "<h3>" + escapeHtml(n.title) + "</h3>" +
+                "<p>" + escapeHtml(n.message) + "</p>" +
+                '<div class="message-meta">' +
+                    "<span>" + escapeHtml(n.created_at || "") + "</span>" +
+                    (unread
+                        ? '<button type="button" class="message-read-btn" onclick="markNotificationRead(' + n.id + ')">Mark as read</button>'
+                        : "<span>Read ✓</span>") +
+                "</div>" +
+            "</article>";
+        }).join("");
+    } catch (err) {
+        section.hidden = true;
+    }
+}
+
+async function markNotificationRead(id) {
+    try {
+        await BN.readNotification(id);
+        await loadNotifications();
+    } catch (err) {
+        alert(err.message);
+    }
+}
+
+window.markNotificationRead = markNotificationRead;
+
+async function loadProfile() {
+    if (!BN.isLoggedIn()) return;
+
+    var status = document.getElementById("profileStatus");
+    try {
+        var results = await Promise.all([BN.providerProfile(), BN.services()]);
+        var profile = results[0].profile || {};
+        profileServices = results[1].services || [];
+
+        document.getElementById("profileSpecialty").value = profile.specialty || "";
+        document.getElementById("profileExperience").value =
+            profile.experience_years == null ? "" : profile.experience_years;
+        document.getElementById("profileImage").value = profile.image || "";
+        document.getElementById("profileBio").value = profile.bio || "";
+
+        renderServiceChecklist(profile.services || []);
+        renderProfilePreview();
+    } catch (err) {
+        if (status) {
+            status.textContent = err.message;
+            status.className = "profile-status error";
+        }
+        var box = document.getElementById("serviceChecklist");
+        if (box) {
+            box.innerHTML =
+                '<p class="profile-hint small">Log in with your approved provider account to manage your profile.</p>';
+        }
+    }
+}
+
+async function saveProfile(event) {
+    event.preventDefault();
+
+    var status = document.getElementById("profileStatus");
+    var payload = {
+        specialty: document.getElementById("profileSpecialty").value.trim(),
+        experience_years: document.getElementById("profileExperience").value,
+        image: document.getElementById("profileImage").value.trim(),
+        bio: document.getElementById("profileBio").value.trim(),
+        services: selectedServiceNames()
+    };
+
+    if (status) {
+        status.textContent = "Saving…";
+        status.className = "profile-status";
+    }
+
+    try {
+        var result = await BN.saveProviderProfile(payload);
+        if (status) {
+            status.textContent = "Profile saved! Customers will now see these details when they book you.";
+            status.className = "profile-status ok";
+        }
+        if (result && result.profile) {
+            renderServiceChecklist(result.profile.services || []);
+        }
+        renderProfilePreview();
+    } catch (err) {
+        if (status) {
+            status.textContent = err.message;
+            status.className = "profile-status error";
+        }
+    }
+}
+
+/* Presence heartbeat: while this dashboard is open the provider stays visible
+ * to customers on the booking page (see GET /api/providers). */
+var heartbeatTimer = null;
+
+function showOnlinePill(text) {
+    var pill = document.getElementById("onlinePill");
+    var label = document.getElementById("onlinePillText");
+    if (pill) pill.hidden = false;
+    if (label) label.textContent = text;
+}
+
+async function providerHeartbeat() {
+    if (!BN.isLoggedIn()) return;
+    try {
+        var data = await BN.heartbeat();
+        if (data && data.user) showOnlinePill("Online — visible to customers");
+    } catch (err) {
+        showOnlinePill("Reconnecting — check your connection");
+    }
+}
+
+function startHeartbeat() {
+    if (heartbeatTimer) return;
+    providerHeartbeat();
+    heartbeatTimer = setInterval(providerHeartbeat, 60000);
+    document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) providerHeartbeat();
+    });
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    BN.ready.then(function () {
+        loadSummary();
+        loadNotifications();
+        loadProfile();
+        startHeartbeat();
+    });
+
+    ["profileSpecialty", "profileExperience", "profileImage", "profileBio"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener("input", renderProfilePreview);
+    });
+
+    var form = document.getElementById("providerProfileForm");
+    if (form) form.addEventListener("submit", saveProfile);
+});
+
+function showMessage() {
+
+    alert("Service management feature is available in the provider section.");
+
+}
+
+
+function showStatus() {
+
+    window.location.href = "provider-bookings.html";
+
+}
+
+</script>
+
+</body>
+</html>

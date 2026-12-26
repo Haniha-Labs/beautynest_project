@@ -1,0 +1,2296 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BeautyNest - Demo Payment Gateway</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* ---------- Page shell ---------- */
+        .pg-body {
+            background:
+                radial-gradient(circle at 12% 10%, rgba(237, 176, 204, 0.35), transparent 34%),
+                radial-gradient(circle at 88% 82%, rgba(246, 207, 107, 0.18), transparent 32%),
+                var(--soft);
+            min-height: 100vh;
+            color: var(--ink);
+            font-family: var(--sans);
+            margin: 0;
+        }
+
+        .pg-body.modal-open {
+            overflow: hidden;
+        }
+
+        /* Accent themes driven by Beauty Mood selector */
+        .pg-page[data-mood="soft"] { --pg-accent: #c64288; --pg-accent-dark: #7a2455; --pg-tint: #fff2f8; }
+        .pg-page[data-mood="royal"] { --pg-accent: #8e2de2; --pg-accent-dark: #4a0e68; --pg-tint: #f6eeff; }
+        .pg-page[data-mood="fresh"] { --pg-accent: #1d8a68; --pg-accent-dark: #105741; --pg-tint: #edfbf5; }
+        .pg-page[data-mood="cute"] { --pg-accent: #f04d8c; --pg-accent-dark: #b61e59; --pg-tint: #fff0f5; }
+
+        .pg-page {
+            --pg-accent: var(--rose);
+            --pg-accent-dark: var(--berry);
+            --pg-tint: #fff2f8;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 28px 20px 64px;
+            text-align: left;
+        }
+
+        /* ---------- Top bar ---------- */
+        .pg-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .pg-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.92);
+            color: var(--berry);
+            padding: 8px 15px 8px 11px;
+            border-radius: 999px;
+            box-shadow: var(--shadow-sm);
+            cursor: pointer;
+            font-family: var(--sans);
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: transform 150ms ease, box-shadow 150ms ease;
+        }
+
+        .pg-back:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .pg-sandbox-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            background: #fff4da;
+            border: 1px solid #f0ca72;
+            color: #825300;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }
+
+        .pg-sandbox-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #e59a16;
+            box-shadow: 0 0 0 3px rgba(229, 154, 22, 0.22);
+        }
+
+        /* ---------- Header & Steps ---------- */
+        .pg-head {
+            text-align: center;
+            margin-bottom: 22px;
+        }
+
+        .pg-head h1 {
+            margin: 0 0 6px;
+            font-family: var(--serif);
+            font-size: clamp(1.8rem, 3vw, 2.35rem);
+            color: var(--plum);
+        }
+
+        .pg-head p {
+            margin: 0;
+            color: var(--ink-soft);
+            font-size: 0.95rem;
+        }
+
+        .pg-steps {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 10px 22px;
+            margin: 0 0 28px;
+            padding: 0;
+        }
+
+        .pg-steps li {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--ink-soft);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .pg-steps li span {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #f3e3ec;
+            color: var(--berry);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .pg-steps li.done span {
+            background: #e7f7ee;
+            color: #18733b;
+        }
+
+        .pg-steps li.active {
+            color: var(--plum);
+        }
+
+        .pg-steps li.active span {
+            background-image: var(--grad-brand);
+            color: #fff;
+        }
+
+        /* ---------- Main 2-column grid ---------- */
+        .pg-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.48fr) minmax(300px, 0.88fr);
+            gap: 24px;
+            align-items: start;
+        }
+
+        .pg-card {
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            box-shadow: var(--shadow-sm);
+            padding: 24px;
+        }
+
+        .pg-card + .pg-card {
+            margin-top: 18px;
+        }
+
+        .pg-card-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 0 0 14px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--plum);
+        }
+
+        .pg-card-title small {
+            font-weight: 500;
+            font-size: 12px;
+            color: var(--ink-soft);
+        }
+
+        /* ---------- Mood pills ---------- */
+        .pg-mood-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .pg-mood-btn {
+            flex: 1 1 130px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 12px;
+            border: 1.5px solid var(--line);
+            border-radius: 12px;
+            background: #fff;
+            color: var(--ink);
+            font-family: var(--sans);
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 160ms ease;
+        }
+
+        .pg-mood-btn:hover {
+            border-color: var(--pg-accent);
+            transform: translateY(-1px);
+        }
+
+        .pg-mood-btn.active {
+            border-color: var(--pg-accent);
+            background: var(--pg-tint);
+            color: var(--pg-accent-dark);
+            box-shadow: 0 6px 14px -8px rgba(122, 36, 85, 0.35);
+        }
+
+        .pg-mood-msg {
+            margin: 10px 0 0;
+            font-size: 12.5px;
+            color: var(--ink-soft);
+        }
+
+        /* ---------- Payment method tabs ---------- */
+        .pg-methods {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .pg-method-tab {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 12px 6px;
+            border: 1.5px solid var(--line);
+            border-radius: 14px;
+            background: #fff;
+            color: var(--ink-soft);
+            font-family: var(--sans);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 160ms ease;
+            text-align: center;
+        }
+
+        .pg-method-tab .tab-icon {
+            font-size: 20px;
+            line-height: 1;
+        }
+
+        .pg-method-tab:hover {
+            border-color: var(--pg-accent);
+            color: var(--pg-accent-dark);
+        }
+
+        .pg-method-tab.active {
+            border-color: var(--pg-accent);
+            background: var(--pg-tint);
+            color: var(--pg-accent-dark);
+            box-shadow: 0 8px 18px -10px rgba(122, 36, 85, 0.45);
+        }
+
+        .pg-panel[hidden] {
+            display: none !important;
+        }
+
+        .pg-panel {
+            padding: 18px;
+            border-radius: 16px;
+            background: #fdf9fb;
+            border: 1px solid rgba(122, 36, 85, 0.1);
+        }
+
+        /* ---------- Form inputs ---------- */
+        .pg-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+
+        .pg-field:last-child {
+            margin-bottom: 0;
+        }
+
+        .pg-field label {
+            margin: 0;
+            text-align: left;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--berry);
+        }
+
+        .pg-field input,
+        .pg-field select {
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 11px 13px;
+            border: 1.5px solid rgba(122, 36, 85, 0.22);
+            border-radius: 10px;
+            background: #fff;
+            color: var(--ink);
+            font-family: var(--sans);
+            font-size: 14.5px;
+            text-align: left;
+            transition: border-color 140ms ease, box-shadow 140ms ease;
+        }
+
+        .pg-field input:focus,
+        .pg-field select:focus {
+            outline: none;
+            border-color: var(--pg-accent);
+            box-shadow: 0 0 0 3px rgba(198, 66, 136, 0.14);
+        }
+
+        .pg-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .pg-hint {
+            margin: 6px 0 0;
+            font-size: 12px;
+            color: var(--ink-soft);
+            line-height: 1.5;
+        }
+
+        /* ---------- UPI panel ---------- */
+        .pg-subtabs {
+            display: inline-flex;
+            background: #f2e4ec;
+            padding: 3px;
+            border-radius: 10px;
+            margin-bottom: 14px;
+        }
+
+        .pg-subtab {
+            border: none;
+            background: transparent;
+            color: var(--berry);
+            font-family: var(--sans);
+            font-size: 12.5px;
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .pg-subtab.active {
+            background: #fff;
+            box-shadow: 0 2px 6px rgba(91, 22, 64, 0.12);
+        }
+
+        .pg-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .pg-chip {
+            border: 1px solid rgba(122, 36, 85, 0.2);
+            background: #fff;
+            color: var(--berry);
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: var(--sans);
+        }
+
+        .pg-chip:hover {
+            background: var(--pg-tint);
+            border-color: var(--pg-accent);
+        }
+
+        .pg-qr-box {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .pg-qr-frame {
+            width: 152px;
+            height: 152px;
+            padding: 10px;
+            border-radius: 14px;
+            background: #fff;
+            border: 1.5px solid var(--line);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .pg-qr-meta {
+            flex: 1 1 200px;
+            font-size: 13px;
+            color: var(--ink-soft);
+            line-height: 1.6;
+        }
+
+        .pg-qr-meta strong {
+            color: var(--plum);
+        }
+
+        .pg-timer-pill {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: #fff0f5;
+            color: var(--berry);
+            font-weight: 700;
+            font-size: 12px;
+        }
+
+        /* ---------- Visual Card Preview ---------- */
+        .pg-card-visual {
+            position: relative;
+            overflow: hidden;
+            border-radius: 16px;
+            padding: 20px 22px;
+            margin-bottom: 16px;
+            color: #fff;
+            background: linear-gradient(135deg, #4b1235 0%, #8e2c67 52%, #c64288 100%);
+            box-shadow: 0 14px 28px -14px rgba(91, 22, 64, 0.55);
+            min-height: 132px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .pg-card-visual::before {
+            content: "";
+            position: absolute;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            top: -70px;
+            right: -45px;
+        }
+
+        .pg-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+        }
+
+        .pg-card-chip {
+            width: 34px;
+            height: 24px;
+            border-radius: 5px;
+            background: linear-gradient(135deg, #f6cf6b, #d89b24);
+            opacity: 0.92;
+        }
+
+        .pg-card-brand {
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            opacity: 0.95;
+        }
+
+        .pg-card-number {
+            position: relative;
+            font-family: "Courier New", monospace;
+            font-size: 1.2rem;
+            letter-spacing: 0.14em;
+            margin: 14px 0 12px;
+            font-weight: 700;
+        }
+
+        .pg-card-bottom {
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            opacity: 0.92;
+        }
+
+        .pg-card-bottom small {
+            display: block;
+            font-size: 9px;
+            opacity: 0.72;
+            margin-bottom: 2px;
+        }
+
+        .pg-test-helpers {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .pg-helper-btn {
+            border: 1px dashed rgba(122, 36, 85, 0.35);
+            background: #fff;
+            color: var(--berry);
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: var(--sans);
+        }
+
+        .pg-helper-btn:hover {
+            background: var(--pg-tint);
+        }
+
+        .pg-helper-btn.decline {
+            border-color: rgba(185, 28, 28, 0.35);
+            color: #991b1b;
+        }
+
+        /* ---------- Bank & Wallet grids ---------- */
+        .pg-option-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .pg-choice-card {
+            border: 1.5px solid var(--line);
+            border-radius: 12px;
+            background: #fff;
+            padding: 12px 10px;
+            text-align: center;
+            cursor: pointer;
+            font-family: var(--sans);
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--ink);
+            transition: all 150ms ease;
+        }
+
+        .pg-choice-card span {
+            display: block;
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .pg-choice-card:hover {
+            border-color: var(--pg-accent);
+        }
+
+        .pg-choice-card.active {
+            border-color: var(--pg-accent);
+            background: var(--pg-tint);
+            color: var(--pg-accent-dark);
+        }
+
+        /* ---------- COD notice ---------- */
+        .pg-cod-box {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 4px 2px;
+        }
+
+        .pg-cod-icon {
+            font-size: 32px;
+            line-height: 1;
+        }
+
+        .pg-cod-box h4 {
+            margin: 0 0 6px;
+            color: var(--plum);
+            font-size: 1rem;
+        }
+
+        .pg-cod-box p {
+            margin: 0;
+            color: var(--ink-soft);
+            font-size: 13.5px;
+            line-height: 1.6;
+        }
+
+        /* ---------- Sandbox outcome bar ---------- */
+        .pg-sandbox-bar {
+            margin-top: 16px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: #fffaf0;
+            border: 1px dashed #e5b85c;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .pg-sandbox-bar label {
+            margin: 0;
+            font-size: 12px;
+            font-weight: 700;
+            color: #7c5200;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .pg-sandbox-bar select {
+            width: auto;
+            min-width: 210px;
+            padding: 7px 10px;
+            margin: 0;
+            border-radius: 8px;
+            border: 1px solid #e5b85c;
+            background: #fff;
+            font-family: var(--sans);
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #5b3b00;
+        }
+
+        /* ---------- Error & Submit ---------- */
+        .pg-error {
+            margin: 14px 0 0;
+            padding: 11px 14px;
+            border-radius: 10px;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .pg-error[hidden] {
+            display: none !important;
+        }
+
+        .pg-pay-btn {
+            width: 100%;
+            margin-top: 18px;
+            padding: 15px 22px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--pg-accent-dark) 0%, var(--pg-accent) 100%);
+            color: #fff;
+            font-family: var(--sans);
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 12px 26px -8px rgba(122, 36, 85, 0.45);
+            transition: transform 150ms ease, box-shadow 150ms ease;
+        }
+
+        .pg-pay-btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 16px 32px -8px rgba(122, 36, 85, 0.55);
+        }
+
+        .pg-pay-btn:disabled {
+            opacity: 0.65;
+            cursor: wait;
+        }
+
+        /* ---------- Order Summary Sidebar ---------- */
+        .pg-summary {
+            position: sticky;
+            top: 22px;
+        }
+
+        .pg-order-ref {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: var(--pg-tint);
+            color: var(--berry);
+            font-size: 11.5px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .pg-items {
+            display: grid;
+            gap: 10px;
+            max-height: 260px;
+            overflow-y: auto;
+            margin-bottom: 14px;
+        }
+
+        .pg-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed var(--line);
+            font-size: 13.5px;
+        }
+
+        .pg-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .pg-item-name {
+            font-weight: 600;
+            color: var(--ink);
+            display: block;
+        }
+
+        .pg-item-qty {
+            font-size: 12px;
+            color: var(--ink-soft);
+        }
+
+        .pg-item-price {
+            font-weight: 700;
+            color: var(--berry);
+            white-space: nowrap;
+        }
+
+        .pg-totals {
+            margin: 0;
+            display: grid;
+            gap: 9px;
+            font-size: 13.5px;
+            color: var(--ink-soft);
+        }
+
+        .pg-totals div {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .pg-totals dt,
+        .pg-totals dd {
+            margin: 0;
+        }
+
+        .pg-totals dd {
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .pg-totals .grand {
+            border-top: 1px solid var(--line);
+            padding-top: 12px;
+            margin-top: 4px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--plum);
+        }
+
+        .pg-totals .grand dd {
+            color: var(--berry);
+            font-size: 1.28rem;
+            font-weight: 700;
+        }
+
+        .pg-custom-amount {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed var(--line);
+        }
+
+        .pg-security {
+            margin-top: 14px;
+            padding: 12px 13px;
+            border-radius: 12px;
+            background: #f5fbf7;
+            border: 1px solid #d1ecd9;
+            font-size: 12px;
+            color: #21613b;
+            line-height: 1.5;
+        }
+
+        /* ---------- Recent demo payments ---------- */
+        .pg-history-list {
+            display: grid;
+            gap: 8px;
+        }
+
+        .pg-history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 11px;
+            border-radius: 10px;
+            background: #faf5f8;
+            font-size: 12px;
+        }
+
+        .pg-status-pill {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .pg-status-pill.success { background: #e7f7ee; color: #166534; }
+        .pg-status-pill.pending { background: #fff4da; color: #92400e; }
+        .pg-status-pill.failed { background: #fef2f2; color: #991b1b; }
+
+        /* ---------- Result view ---------- */
+        .pg-result-card {
+            text-align: center;
+            padding: 34px 28px;
+        }
+
+        .pg-result-icon {
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 34px;
+            font-weight: 700;
+        }
+
+        .pg-result-icon.success { background: #e7f7ee; color: #166534; }
+        .pg-result-icon.pending { background: #fff4da; color: #92400e; }
+        .pg-result-icon.failed { background: #fef2f2; color: #b91c1c; }
+
+        .pg-result-card h2 {
+            margin: 0 0 8px;
+            font-family: var(--serif);
+            font-size: 1.7rem;
+            color: var(--plum);
+        }
+
+        .pg-result-card .pg-result-sub {
+            margin: 0 auto 22px;
+            max-width: 480px;
+            color: var(--ink-soft);
+            font-size: 0.94rem;
+            line-height: 1.6;
+        }
+
+        .pg-receipt-table {
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto 22px;
+            border-radius: 14px;
+            background: #fdf9fb;
+            border: 1px solid var(--line);
+            padding: 14px 18px;
+            text-align: left;
+            display: grid;
+            gap: 10px;
+            font-size: 13.5px;
+        }
+
+        .pg-receipt-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .pg-receipt-row span {
+            color: var(--ink-soft);
+        }
+
+        .pg-receipt-row strong {
+            color: var(--ink);
+            text-align: right;
+            word-break: break-all;
+        }
+
+        .pg-copy-btn {
+            border: 1px solid var(--line);
+            background: #fff;
+            color: var(--berry);
+            border-radius: 6px;
+            padding: 2px 7px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 6px;
+            cursor: pointer;
+        }
+
+        .pg-result-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .pg-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 11px 18px;
+            border-radius: 12px;
+            font-family: var(--sans);
+            font-size: 13.5px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            transition: transform 140ms ease;
+        }
+
+        .pg-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .pg-btn-primary {
+            background-image: var(--grad-brand);
+            color: #fff;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .pg-btn-secondary {
+            background: #f6e6ef;
+            color: var(--berry);
+        }
+
+        .pg-btn-outline {
+            background: #fff;
+            color: var(--berry);
+            border: 1.5px solid var(--line);
+        }
+
+        /* ---------- Reward Card ---------- */
+        .pg-reward {
+            margin-top: 22px;
+            padding: 24px 20px;
+            border-radius: 18px;
+            border: 1.5px solid #f0b2cf;
+            background:
+                radial-gradient(circle at 15% 20%, rgba(255, 190, 220, 0.35), transparent 35%),
+                radial-gradient(circle at 85% 80%, rgba(246, 207, 107, 0.25), transparent 35%),
+                #fff8fc;
+            text-align: center;
+        }
+
+        .pg-reward h3 {
+            margin: 8px 0 6px;
+            color: var(--berry);
+            font-family: var(--serif);
+        }
+
+        .pg-reward p {
+            margin: 0 0 14px;
+            font-size: 13.5px;
+            color: var(--ink-soft);
+        }
+
+        .pg-reward-gift {
+            font-size: 46px;
+            display: inline-block;
+            animation: pgBounce 1.8s ease-in-out infinite;
+        }
+
+        .pg-reward-reveal {
+            margin-top: 12px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #fbddeb, #f8d0e3);
+            color: var(--plum);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        @keyframes pgBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-7px); }
+        }
+
+        /* ---------- Overlays (OTP & Processing) ---------- */
+        .pg-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(63, 14, 45, 0.5);
+            backdrop-filter: blur(4px);
+        }
+
+        .pg-overlay[hidden] {
+            display: none !important;
+        }
+
+        .pg-modal {
+            width: 100%;
+            max-width: 410px;
+            background: #fff;
+            border-radius: 22px;
+            padding: 28px 24px 24px;
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+            animation: pgPop 0.2s ease-out;
+        }
+
+        @keyframes pgPop {
+            from { opacity: 0; transform: translateY(10px) scale(0.96); }
+            to { opacity: 1; transform: none; }
+        }
+
+        .pg-modal h3 {
+            margin: 0 0 6px;
+            font-family: var(--serif);
+            font-size: 1.4rem;
+            color: var(--plum);
+        }
+
+        .pg-modal p {
+            margin: 0 0 14px;
+            font-size: 13px;
+            color: var(--ink-soft);
+            line-height: 1.5;
+        }
+
+        .pg-otp-demo-pill {
+            display: inline-block;
+            margin-bottom: 14px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: #fff4da;
+            border: 1px solid #f0ca72;
+            color: #7c5200;
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+
+        .pg-otp-input {
+            width: 100%;
+            box-sizing: border-box;
+            text-align: center;
+            font-family: "Courier New", monospace;
+            font-size: 1.65rem;
+            font-weight: 700;
+            letter-spacing: 0.42em;
+            padding: 12px 10px 12px 18px;
+            border: 2px solid rgba(122, 36, 85, 0.25);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            color: var(--plum);
+        }
+
+        .pg-otp-input:focus {
+            outline: none;
+            border-color: var(--rose);
+        }
+
+        .pg-modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .pg-modal-actions button {
+            flex: 1 1 0;
+        }
+
+        .pg-spinner {
+            width: 58px;
+            height: 58px;
+            margin: 4px auto 18px;
+            border-radius: 50%;
+            border: 5px solid #f4dde8;
+            border-top-color: var(--rose);
+            animation: pgSpin 0.85s linear infinite;
+        }
+
+        @keyframes pgSpin {
+            to { transform: rotate(360deg); }
+        }
+
+        .pg-step-log {
+            margin: 12px auto 0;
+            max-width: 290px;
+            text-align: left;
+            font-size: 12.5px;
+            color: var(--ink-soft);
+            display: grid;
+            gap: 6px;
+        }
+
+        .pg-step-log div.active { color: var(--berry); font-weight: 600; }
+        .pg-step-log div.done { color: #166534; }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 900px) {
+            .pg-grid {
+                grid-template-columns: 1fr;
+            }
+            .pg-summary {
+                position: static;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .pg-methods {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+            .pg-option-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .pg-row-2 {
+                grid-template-columns: 1fr;
+            }
+            .pg-card {
+                padding: 18px;
+            }
+            .pg-card-number {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body class="pg-body">
+    <main class="pg-page" id="pgPage" data-mood="soft">
+        <div class="pg-topbar">
+            <button type="button" class="pg-back" onclick="history.back()" aria-label="Go back">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H6M12 5l-7 7 7 7"/></svg>
+                <span>Back</span>
+            </button>
+
+            <div class="pg-sandbox-badge" role="status">
+                <span class="pg-sandbox-dot"></span>
+                Demo Sandbox · No Real Money Charged
+            </div>
+        </div>
+
+        <header class="pg-head">
+            <h1>
+                <img src="images/beautynest-logo.png" alt="" class="bn-inline-logo" style="height:0.95em;width:auto;vertical-align:-0.12em;margin-right:0.25em;border-radius:8px;display:inline-block;">
+                BeautyNest Pay
+            </h1>
+            <p>Simulated payment gateway for testing orders and bookings safely.</p>
+        </header>
+
+        <ol class="pg-steps">
+            <li class="done"><span>✓</span> Cart</li>
+            <li class="done"><span>✓</span> Delivery &amp; Review</li>
+            <li class="active" id="stepPayment"><span>3</span> Payment</li>
+        </ol>
+
+        <div class="pg-grid">
+            <!-- LEFT: GATEWAY / RESULT -->
+            <div class="pg-main">
+                <div id="gatewayView">
+                    <!-- Beauty Mood selector -->
+                    <section class="pg-card">
+                        <div class="pg-card-title">
+                            <span>✨ Choose Your Beauty Mood</span>
+                            <small>Personalizes checkout theme</small>
+                        </div>
+                        <div class="pg-mood-row" role="group" aria-label="Beauty mood theme">
+                            <button type="button" class="pg-mood-btn active" data-mood="soft" onclick="selectMood('soft')">🌸 Soft &amp; Elegant</button>
+                            <button type="button" class="pg-mood-btn" data-mood="royal" onclick="selectMood('royal')">✨ Royal Glam</button>
+                            <button type="button" class="pg-mood-btn" data-mood="fresh" onclick="selectMood('fresh')">🌿 Fresh &amp; Natural</button>
+                            <button type="button" class="pg-mood-btn" data-mood="cute" onclick="selectMood('cute')">🎀 Cute &amp; Playful</button>
+                        </div>
+                        <p class="pg-mood-msg" id="moodMessage">Soft &amp; Elegant selected — a calm and graceful checkout experience.</p>
+                    </section>
+
+                    <!-- Payment Gateway Form -->
+                    <section class="pg-card">
+                        <div class="pg-card-title">
+                            <span>💳 Select Payment Method</span>
+                            <small>🔒 Encrypted Demo Flow</small>
+                        </div>
+
+                        <div class="pg-methods" role="tablist" aria-label="Payment methods">
+                            <button type="button" class="pg-method-tab active" role="tab" aria-selected="true" data-method="upi" onclick="selectMethod('upi')">
+                                <span class="tab-icon">📱</span>
+                                <span>UPI</span>
+                            </button>
+                            <button type="button" class="pg-method-tab" role="tab" aria-selected="false" data-method="card" onclick="selectMethod('card')">
+                                <span class="tab-icon">💳</span>
+                                <span>Card</span>
+                            </button>
+                            <button type="button" class="pg-method-tab" role="tab" aria-selected="false" data-method="netbanking" onclick="selectMethod('netbanking')">
+                                <span class="tab-icon">🏦</span>
+                                <span>Net Banking</span>
+                            </button>
+                            <button type="button" class="pg-method-tab" role="tab" aria-selected="false" data-method="wallet" onclick="selectMethod('wallet')">
+                                <span class="tab-icon">👛</span>
+                                <span>Wallets</span>
+                            </button>
+                            <button type="button" class="pg-method-tab" role="tab" aria-selected="false" data-method="cod" onclick="selectMethod('cod')">
+                                <span class="tab-icon">💁</span>
+                                <span>Pay on Service</span>
+                            </button>
+                        </div>
+
+                        <!-- 1. UPI -->
+                        <div class="pg-panel" id="panel-upi">
+                            <div class="pg-subtabs" role="tablist">
+                                <button type="button" class="pg-subtab active" id="upiTabId" onclick="switchUpiMode('id')">UPI ID</button>
+                                <button type="button" class="pg-subtab" id="upiTabQr" onclick="switchUpiMode('qr')">Scan QR (Demo)</button>
+                            </div>
+
+                            <div id="upiIdMode">
+                                <div class="pg-field">
+                                    <label for="upiIdInput">Enter your UPI ID</label>
+                                    <input type="text" id="upiIdInput" placeholder="yourname@upi" autocomplete="off" inputmode="email">
+                                    <div class="pg-chips" aria-label="Quick UPI suffixes">
+                                        <button type="button" class="pg-chip" onclick="appendUpiSuffix('@upi')">@upi</button>
+                                        <button type="button" class="pg-chip" onclick="appendUpiSuffix('@ybl')">@ybl</button>
+                                        <button type="button" class="pg-chip" onclick="appendUpiSuffix('@okaxis')">@okaxis</button>
+                                        <button type="button" class="pg-chip" onclick="appendUpiSuffix('@okicici')">@okicici</button>
+                                        <button type="button" class="pg-chip" onclick="appendUpiSuffix('@paytm')">@paytm</button>
+                                    </div>
+                                </div>
+                                <p class="pg-hint">Example: <strong>priya@upi</strong>. Demo only — no collect request is sent to any real app.</p>
+                            </div>
+
+                            <div id="upiQrMode" hidden>
+                                <div class="pg-qr-box">
+                                    <div class="pg-qr-frame" aria-label="Simulated UPI QR code">
+                                        <svg id="demoQrSvg" width="132" height="132" viewBox="0 0 21 21" shape-rendering="crispEdges" role="img" aria-label="Demo QR"></svg>
+                                    </div>
+                                    <div class="pg-qr-meta">
+                                        <strong>Scan with any demo UPI app</strong><br>
+                                        Merchant: <strong>BeautyNest Sandbox</strong><br>
+                                        UPI ID: <strong>beautynest.demo@upi</strong><br>
+                                        Amount: <strong>₹<span id="qrAmount">0</span></strong>
+                                        <div>
+                                            <span class="pg-timer-pill">QR expires in <span id="qrTimer">05:00</span></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <p class="pg-hint">This is a non-functional demo QR code. Click <strong>Pay Now (Demo)</strong> below to simulate completing the scan.</p>
+                            </div>
+                        </div>
+
+                        <!-- 2. CARD -->
+                        <div class="pg-panel" id="panel-card" hidden>
+                            <div class="pg-card-visual" aria-hidden="true">
+                                <div class="pg-card-top">
+                                    <div class="pg-card-chip"></div>
+                                    <div class="pg-card-brand" id="cardBrandLabel">DEMO CARD</div>
+                                </div>
+                                <div class="pg-card-number" id="cardPreviewNumber">•••• •••• •••• ••••</div>
+                                <div class="pg-card-bottom">
+                                    <div>
+                                        <small>Card Holder</small>
+                                        <span id="cardPreviewName">YOUR NAME</span>
+                                    </div>
+                                    <div>
+                                        <small>Expires</small>
+                                        <span id="cardPreviewExpiry">MM/YY</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="pg-test-helpers">
+                                <button type="button" class="pg-helper-btn" onclick="fillTestCard('success')">✨ Fill Test Success Card</button>
+                                <button type="button" class="pg-helper-btn decline" onclick="fillTestCard('decline')">⚠️ Fill Test Decline Card</button>
+                            </div>
+
+                            <div class="pg-field">
+                                <label for="cardNumberInput">Card Number</label>
+                                <input type="text" id="cardNumberInput" placeholder="4111 1111 1111 1111" inputmode="numeric" maxlength="19" autocomplete="off">
+                            </div>
+
+                            <div class="pg-field">
+                                <label for="cardNameInput">Name on Card</label>
+                                <input type="text" id="cardNameInput" placeholder="PRIYA SHARMA" autocomplete="off" maxlength="40">
+                            </div>
+
+                            <div class="pg-row-2">
+                                <div class="pg-field">
+                                    <label for="cardExpiryInput">Expiry (MM/YY)</label>
+                                    <input type="text" id="cardExpiryInput" placeholder="12/29" inputmode="numeric" maxlength="5" autocomplete="off">
+                                </div>
+                                <div class="pg-field">
+                                    <label for="cardCvvInput">CVV</label>
+                                    <input type="password" id="cardCvvInput" placeholder="123" inputmode="numeric" maxlength="4" autocomplete="off">
+                                </div>
+                            </div>
+
+                            <p class="pg-hint">Only the last 4 digits are kept on the demo receipt. Full card numbers and CVVs are never stored.</p>
+                        </div>
+
+                        <!-- 3. NET BANKING -->
+                        <div class="pg-panel" id="panel-netbanking" hidden>
+                            <label style="display:block;font-size:12.5px;font-weight:600;color:var(--berry);margin-bottom:8px;text-align:left;">Popular Banks</label>
+                            <div class="pg-option-grid" id="bankGrid">
+                                <button type="button" class="pg-choice-card active" data-bank="State Bank of India" onclick="selectBank(this)"><span>🏛️</span>SBI</button>
+                                <button type="button" class="pg-choice-card" data-bank="HDFC Bank" onclick="selectBank(this)"><span>🏦</span>HDFC</button>
+                                <button type="button" class="pg-choice-card" data-bank="ICICI Bank" onclick="selectBank(this)"><span>🏢</span>ICICI</button>
+                                <button type="button" class="pg-choice-card" data-bank="Axis Bank" onclick="selectBank(this)"><span>💠</span>Axis</button>
+                                <button type="button" class="pg-choice-card" data-bank="Kotak Mahindra" onclick="selectBank(this)"><span>🔴</span>Kotak</button>
+                                <button type="button" class="pg-choice-card" data-bank="Canara Bank" onclick="selectBank(this)"><span>🪙</span>Canara</button>
+                            </div>
+                            <div class="pg-field">
+                                <label for="bankSelect">Or choose another bank</label>
+                                <select id="bankSelect">
+                                    <option value="State Bank of India">State Bank of India</option>
+                                    <option value="HDFC Bank">HDFC Bank</option>
+                                    <option value="ICICI Bank">ICICI Bank</option>
+                                    <option value="Axis Bank">Axis Bank</option>
+                                    <option value="Kotak Mahindra">Kotak Mahindra</option>
+                                    <option value="Canara Bank">Canara Bank</option>
+                                    <option value="Bank of Baroda">Bank of Baroda</option>
+                                    <option value="Punjab National Bank">Punjab National Bank</option>
+                                    <option value="Union Bank of India">Union Bank of India</option>
+                                </select>
+                            </div>
+                            <p class="pg-hint">Simulates a bank authorization page — you will not leave BeautyNest.</p>
+                        </div>
+
+                        <!-- 4. WALLETS -->
+                        <div class="pg-panel" id="panel-wallet" hidden>
+                            <label style="display:block;font-size:12.5px;font-weight:600;color:var(--berry);margin-bottom:8px;text-align:left;">Choose Demo Wallet</label>
+                            <div class="pg-option-grid" id="walletGrid">
+                                <button type="button" class="pg-choice-card active" data-wallet="Paytm" onclick="selectWallet(this)"><span>💙</span>Paytm</button>
+                                <button type="button" class="pg-choice-card" data-wallet="PhonePe" onclick="selectWallet(this)"><span>💜</span>PhonePe</button>
+                                <button type="button" class="pg-choice-card" data-wallet="Google Pay" onclick="selectWallet(this)"><span>🌈</span>Google Pay</button>
+                                <button type="button" class="pg-choice-card" data-wallet="Amazon Pay" onclick="selectWallet(this)"><span>🛒</span>Amazon Pay</button>
+                            </div>
+                            <div class="pg-field">
+                                <label for="walletPhoneInput">Registered Mobile Number</label>
+                                <input type="tel" id="walletPhoneInput" placeholder="9800000001" inputmode="numeric" maxlength="10" autocomplete="off">
+                            </div>
+                            <p class="pg-hint">Demo wallet only — no OTP SMS is sent to your real phone number.</p>
+                        </div>
+
+                        <!-- 5. PAY ON SERVICE -->
+                        <div class="pg-panel" id="panel-cod" hidden>
+                            <div class="pg-cod-box">
+                                <div class="pg-cod-icon">💁</div>
+                                <div>
+                                    <h4>Pay on Service / Cash on Delivery</h4>
+                                    <p>
+                                        Nothing is charged right now. You can pay your BeautyNest service provider
+                                        or delivery executive in cash or UPI after your service/order is completed.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sandbox simulator controls -->
+                        <div class="pg-sandbox-bar" id="sandboxBar">
+                            <label for="simOutcome">🧪 Demo Outcome:</label>
+                            <select id="simOutcome">
+                                <option value="otp" selected>Success (with Demo OTP)</option>
+                                <option value="success">Instant Success</option>
+                                <option value="failed">Simulate Bank Decline</option>
+                                <option value="pending">Simulate Pending</option>
+                            </select>
+                        </div>
+
+                        <p class="pg-error" id="formError" hidden></p>
+
+                        <button type="button" class="pg-pay-btn" id="payButton" onclick="startPaymentFlow()">
+                            🔒 Pay ₹<span id="payButtonAmount">0</span> (Demo)
+                        </button>
+                    </section>
+                </div>
+
+                <!-- RESULT VIEW -->
+                <section class="pg-card pg-result-card" id="resultView" hidden>
+                    <div class="pg-result-icon success" id="resultIcon">✓</div>
+                    <h2 id="resultTitle">Payment Successful!</h2>
+                    <p class="pg-result-sub" id="resultSubtitle">Your simulated payment has been recorded.</p>
+
+                    <div class="pg-receipt-table" id="resultDetails"></div>
+
+                    <div class="pg-result-actions" id="resultActions"></div>
+
+                    <!-- BeautyNest Surprise Reward (shown on Success / Pending) -->
+                    <div class="pg-reward" id="rewardCard" hidden>
+                        <div class="pg-reward-gift">🎁</div>
+                        <h3>BeautyNest Surprise Unlocked!</h3>
+                        <p id="rewardText">Thank you for completing your BeautyNest demo payment.</p>
+                        <button type="button" class="pg-btn pg-btn-primary" id="claimRewardBtn" onclick="claimSparkle()">
+                            ✨ Claim Your Sparkle
+                        </button>
+                        <div class="pg-reward-reveal" id="rewardReveal" hidden></div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- RIGHT: ORDER SUMMARY -->
+            <aside class="pg-summary">
+                <section class="pg-card">
+                    <div class="pg-card-title">
+                        <span>🧾 Payment Summary</span>
+                    </div>
+
+                    <div id="orderRefWrap" hidden>
+                        <span class="pg-order-ref" id="orderRefBadge">Order</span>
+                    </div>
+
+                    <div class="pg-items" id="summaryItems">
+                        <p style="margin:0;color:var(--ink-soft);font-size:13px;">Loading order details…</p>
+                    </div>
+
+                    <dl class="pg-totals">
+                        <div>
+                            <dt>Subtotal</dt>
+                            <dd>₹<span id="summarySubtotal">0</span></dd>
+                        </div>
+                        <div>
+                            <dt>Delivery / Convenience Fee</dt>
+                            <dd style="color:#18733b;">Free</dd>
+                        </div>
+                        <div class="grand">
+                            <dt>Amount Payable</dt>
+                            <dd>₹<span id="summaryTotal">0</span></dd>
+                        </div>
+                    </dl>
+
+                    <div class="pg-custom-amount" id="customAmountBox" hidden>
+                        <div class="pg-field">
+                            <label for="customAmountInput">Demo Amount (₹)</label>
+                            <input type="number" id="customAmountInput" min="1" step="1" placeholder="Enter amount to test (e.g. 499)">
+                        </div>
+                    </div>
+
+                    <div class="pg-security">
+                        <strong>🔒 Safe Demo Environment</strong><br>
+                        No real money is deducted and no card/UPI credentials leave this local demo app.
+                    </div>
+                </section>
+
+                <section class="pg-card" id="historyCard" hidden>
+                    <div class="pg-card-title">
+                        <span>🕘 Recent Demo Payments</span>
+                    </div>
+                    <div class="pg-history-list" id="historyList"></div>
+                </section>
+            </aside>
+        </div>
+    </main>
+
+    <!-- OTP VERIFICATION MODAL -->
+    <div class="pg-overlay" id="otpModal" hidden aria-hidden="true">
+        <div class="pg-modal" role="dialog" aria-modal="true" aria-labelledby="otpTitle">
+            <h3 id="otpTitle">🔐 Demo OTP Verification</h3>
+            <p id="otpSubtitle">Enter the 6-digit verification code to authorize your demo payment.</p>
+            <div class="pg-otp-demo-pill">Demo OTP: <strong>123456</strong></div>
+            <input type="text" class="pg-otp-input" id="otpInput" maxlength="6" inputmode="numeric" placeholder="••••••" autocomplete="off">
+            <div>
+                <button type="button" class="pg-helper-btn" onclick="autoFillOtp()">Auto-fill Demo OTP</button>
+            </div>
+            <p class="pg-error" id="otpError" hidden></p>
+            <div class="pg-modal-actions">
+                <button type="button" class="pg-btn pg-btn-secondary" onclick="cancelOtp()">Cancel</button>
+                <button type="button" class="pg-btn pg-btn-primary" onclick="verifyOtpAndPay()">Verify &amp; Pay</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PROCESSING MODAL -->
+    <div class="pg-overlay" id="processingModal" hidden aria-hidden="true">
+        <div class="pg-modal" role="alertdialog" aria-live="polite" aria-labelledby="procTitle">
+            <div class="pg-spinner"></div>
+            <h3 id="procTitle">Processing Payment…</h3>
+            <p>Please don't close or refresh this window.</p>
+            <div class="pg-step-log" id="procSteps">
+                <div id="pStep1">○ Connecting to BeautyNest Pay sandbox…</div>
+                <div id="pStep2">○ Verifying payment details…</div>
+                <div id="pStep3">○ Authorizing transaction…</div>
+                <div id="pStep4">○ Finalizing receipt…</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="api.js"></script>
+    <script>
+        (function () {
+            "use strict";
+
+            var DEMO_OTP = "123456";
+            var state = {
+                method: "upi",
+                upiMode: "id",
+                mood: "soft",
+                bank: "State Bank of India",
+                wallet: "Paytm",
+                orderCode: null,
+                bookingCode: null,
+                amount: 0,
+                items: [],
+                pendingPayload: null,
+                qrInterval: null
+            };
+
+            function esc(value) {
+                return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
+                    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+                });
+            }
+
+            function formatINR(num) {
+                return Number(num || 0).toLocaleString("en-IN");
+            }
+
+            function showError(msg) {
+                var el = document.getElementById("formError");
+                if (!el) return;
+                el.textContent = msg || "";
+                el.hidden = !msg;
+            }
+
+            function setAmount(amount) {
+                state.amount = Math.max(0, Math.round(Number(amount) || 0));
+                var fmt = formatINR(state.amount);
+                document.getElementById("summarySubtotal").textContent = fmt;
+                document.getElementById("summaryTotal").textContent = fmt;
+                document.getElementById("payButtonAmount").textContent = fmt;
+                document.getElementById("qrAmount").textContent = fmt;
+                updatePayButtonText();
+            }
+
+            function updatePayButtonText() {
+                var btn = document.getElementById("payButton");
+                if (!btn) return;
+                if (state.method === "cod") {
+                    btn.innerHTML = "✅ Confirm Order — Pay on Service (₹" + formatINR(state.amount) + ")";
+                } else {
+                    btn.innerHTML = "🔒 Pay ₹" + formatINR(state.amount) + " (Demo)";
+                }
+            }
+
+            /* ---------------- Mood ---------------- */
+            var MOOD_MESSAGES = {
+                soft: "🌸 Soft & Elegant selected — a calm and graceful checkout experience.",
+                royal: "✨ Royal Glam selected — bold and glamorous vibes for your BeautyNest order.",
+                fresh: "🌿 Fresh & Natural selected — crisp, clean, and effortless.",
+                cute: "🎀 Cute & Playful selected — adding a cheerful sparkle to your payment."
+            };
+
+            window.selectMood = function (mood) {
+                state.mood = mood;
+                var page = document.getElementById("pgPage");
+                if (page) page.setAttribute("data-mood", mood);
+                document.querySelectorAll(".pg-mood-btn").forEach(function (btn) {
+                    btn.classList.toggle("active", btn.getAttribute("data-mood") === mood);
+                });
+                var msg = document.getElementById("moodMessage");
+                if (msg) msg.textContent = MOOD_MESSAGES[mood] || "";
+                localStorage.setItem("beautyNestMood", mood);
+            };
+
+            /* ---------------- Method tabs ---------------- */
+            window.selectMethod = function (method) {
+                state.method = method;
+                showError("");
+                document.querySelectorAll(".pg-method-tab").forEach(function (tab) {
+                    var active = tab.getAttribute("data-method") === method;
+                    tab.classList.toggle("active", active);
+                    tab.setAttribute("aria-selected", active ? "true" : "false");
+                });
+                ["upi", "card", "netbanking", "wallet", "cod"].forEach(function (m) {
+                    var panel = document.getElementById("panel-" + m);
+                    if (panel) panel.hidden = m !== method;
+                });
+                var bar = document.getElementById("sandboxBar");
+                if (bar) bar.hidden = method === "cod";
+                updatePayButtonText();
+            };
+
+            /* ---------------- UPI helpers ---------------- */
+            window.switchUpiMode = function (mode) {
+                state.upiMode = mode;
+                showError("");
+                document.getElementById("upiTabId").classList.toggle("active", mode === "id");
+                document.getElementById("upiTabQr").classList.toggle("active", mode === "qr");
+                document.getElementById("upiIdMode").hidden = mode !== "id";
+                document.getElementById("upiQrMode").hidden = mode !== "qr";
+                if (mode === "qr") startQrTimer();
+            };
+
+            window.appendUpiSuffix = function (suffix) {
+                var input = document.getElementById("upiIdInput");
+                if (!input) return;
+                var base = input.value.trim().split("@")[0] || "priya";
+                input.value = base + suffix;
+                input.focus();
+                showError("");
+            };
+
+            function drawDemoQr() {
+                var svg = document.getElementById("demoQrSvg");
+                if (!svg) return;
+                var size = 21;
+                var rects = "";
+                function isFinder(r, c) {
+                    return (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
+                }
+                function drawFinder(ox, oy) {
+                    for (var r = 0; r < 7; r++) {
+                        for (var c = 0; c < 7; c++) {
+                            var on =
+                                r === 0 || r === 6 || c === 0 || c === 6 ||
+                                (r >= 2 && r <= 4 && c >= 2 && c <= 4);
+                            if (on) {
+                                rects += '<rect x="' + (ox + c) + '" y="' + (oy + r) + '" width="1" height="1" fill="#4b1235"/>';
+                            }
+                        }
+                    }
+                }
+                drawFinder(0, 0);
+                drawFinder(size - 7, 0);
+                drawFinder(0, size - 7);
+                // Deterministic pseudo-random pattern for the data modules
+                var seed = 4271;
+                for (var r = 0; r < size; r++) {
+                    for (var c = 0; c < size; c++) {
+                        if (isFinder(r, c)) continue;
+                        if ((r === 7 && c < 8) || (c === 7 && r < 8)) continue;
+                        seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+                        if ((seed % 100) < 48) {
+                            rects += '<rect x="' + c + '" y="' + r + '" width="1" height="1" fill="#4b1235"/>';
+                        }
+                    }
+                }
+                svg.innerHTML = '<rect width="21" height="21" fill="#ffffff"/>' + rects;
+            }
+
+            function startQrTimer() {
+                if (state.qrInterval) clearInterval(state.qrInterval);
+                var remaining = 300;
+                var el = document.getElementById("qrTimer");
+                function tick() {
+                    if (!el) return;
+                    var mm = String(Math.floor(remaining / 60)).padStart(2, "0");
+                    var ss = String(remaining % 60).padStart(2, "0");
+                    el.textContent = mm + ":" + ss;
+                    if (remaining <= 0) {
+                        clearInterval(state.qrInterval);
+                        el.textContent = "Expired — reload";
+                    }
+                    remaining--;
+                }
+                tick();
+                state.qrInterval = setInterval(tick, 1000);
+            }
+
+            /* ---------------- Card helpers ---------------- */
+            function detectCardBrand(digits) {
+                if (/^4/.test(digits)) return "VISA";
+                if (/^(5[1-5]|2[2-7])/.test(digits)) return "MASTERCARD";
+                if (/^(60|65|81|82|508)/.test(digits)) return "RUPAY";
+                if (/^3[47]/.test(digits)) return "AMEX";
+                return "DEMO CARD";
+            }
+
+            function updateCardPreview() {
+                var num = (document.getElementById("cardNumberInput").value || "").trim();
+                var digits = num.replace(/\D/g, "");
+                var name = (document.getElementById("cardNameInput").value || "").trim().toUpperCase();
+                var exp = (document.getElementById("cardExpiryInput").value || "").trim();
+
+                document.getElementById("cardBrandLabel").textContent = detectCardBrand(digits);
+                document.getElementById("cardPreviewNumber").textContent = num || "•••• •••• •••• ••••";
+                document.getElementById("cardPreviewName").textContent = name || "YOUR NAME";
+                document.getElementById("cardPreviewExpiry").textContent = exp || "MM/YY";
+            }
+
+            window.fillTestCard = function (kind) {
+                if (kind === "decline") {
+                    document.getElementById("cardNumberInput").value = "4000 0000 0000 0002";
+                    document.getElementById("cardNameInput").value = "DEMO DECLINE USER";
+                    document.getElementById("cardExpiryInput").value = "12/29";
+                    document.getElementById("cardCvvInput").value = "999";
+                    document.getElementById("simOutcome").value = "failed";
+                } else {
+                    document.getElementById("cardNumberInput").value = "4111 1111 1111 1111";
+                    document.getElementById("cardNameInput").value = (window.BN && BN.user && BN.user.name ? BN.user.name : "PRIYA SHARMA").toUpperCase();
+                    document.getElementById("cardExpiryInput").value = "12/29";
+                    document.getElementById("cardCvvInput").value = "123";
+                    document.getElementById("simOutcome").value = "otp";
+                }
+                showError("");
+                updateCardPreview();
+            };
+
+            /* ---------------- Bank / Wallet ---------------- */
+            window.selectBank = function (btn) {
+                var bank = btn.getAttribute("data-bank");
+                state.bank = bank;
+                document.querySelectorAll("#bankGrid .pg-choice-card").forEach(function (b) {
+                    b.classList.toggle("active", b === btn);
+                });
+                var sel = document.getElementById("bankSelect");
+                if (sel) sel.value = bank;
+                showError("");
+            };
+
+            window.selectWallet = function (btn) {
+                state.wallet = btn.getAttribute("data-wallet");
+                document.querySelectorAll("#walletGrid .pg-choice-card").forEach(function (b) {
+                    b.classList.toggle("active", b === btn);
+                });
+                showError("");
+            };
+
+            /* ---------------- Validation & Payload ---------------- */
+            function validateAndBuildPayload() {
+                if (state.amount <= 0) {
+                    return { error: "Please enter a valid payment amount greater than ₹0." };
+                }
+
+                var method = state.method;
+                var detail = "";
+                var label = "";
+
+                if (method === "upi") {
+                    label = "UPI";
+                    if (state.upiMode === "id") {
+                        var upi = (document.getElementById("upiIdInput").value || "").trim();
+                        if (!/^[A-Za-z0-9._-]{2,}@[A-Za-z]{2,}$/.test(upi)) {
+                            return { error: "Please enter a valid UPI ID (for example: priya@upi)." };
+                        }
+                        detail = upi;
+                    } else {
+                        detail = "QR Scan";
+                    }
+                } else if (method === "card") {
+                    label = "Card";
+                    var digits = (document.getElementById("cardNumberInput").value || "").replace(/\D/g, "");
+                    var holder = (document.getElementById("cardNameInput").value || "").trim();
+                    var expiry = (document.getElementById("cardExpiryInput").value || "").trim();
+                    var cvv = (document.getElementById("cardCvvInput").value || "").replace(/\D/g, "");
+
+                    if (digits.length < 12 || digits.length > 19) {
+                        return { error: "Please enter a valid demo card number (12–19 digits)." };
+                    }
+                    if (holder.length < 2) {
+                        return { error: "Please enter the cardholder name." };
+                    }
+                    var match = /^(\d{2})\s*\/\s*(\d{2})$/.exec(expiry);
+                    if (!match) {
+                        return { error: "Please enter expiry in MM/YY format." };
+                    }
+                    var month = Number(match[1]);
+                    var year = 2000 + Number(match[2]);
+                    var now = new Date();
+                    if (month < 1 || month > 12 || new Date(year, month, 1) <= new Date(now.getFullYear(), now.getMonth(), 1)) {
+                        return { error: "That demo card has expired. Use a future expiry date." };
+                    }
+                    if (!/^\d{3,4}$/.test(cvv)) {
+                        return { error: "Please enter a valid 3- or 4-digit CVV." };
+                    }
+                    detail = detectCardBrand(digits) + " •••• " + digits.slice(-4);
+                    // Magic decline test card auto-fails unless user chose otherwise
+                    if (digits === "4000000000000002") {
+                        document.getElementById("simOutcome").value = "failed";
+                    }
+                } else if (method === "netbanking") {
+                    label = "Net Banking";
+                    var bankSel = document.getElementById("bankSelect");
+                    detail = (bankSel && bankSel.value) || state.bank;
+                } else if (method === "wallet") {
+                    label = "Wallet";
+                    var phone = (document.getElementById("walletPhoneInput").value || "").replace(/\D/g, "");
+                    if (!/^\d{10}$/.test(phone)) {
+                        return { error: "Please enter a valid 10-digit mobile number for the demo wallet." };
+                    }
+                    detail = state.wallet + " ••••" + phone.slice(-4);
+                } else if (method === "cod") {
+                    label = "Pay on Service";
+                    detail = "Cash / UPI after service";
+                }
+
+                var simSelect = document.getElementById("simOutcome").value;
+                var outcome = method === "cod" ? "pending" : (simSelect === "otp" ? "success" : simSelect);
+
+                return {
+                    needsOtp: method !== "cod" && simSelect === "otp",
+                    payload: {
+                        method: method,
+                        methodDetail: detail,
+                        label: label,
+                        amount: state.amount,
+                        orderCode: state.orderCode || null,
+                        bookingCode: state.bookingCode || null,
+                        mood: state.mood,
+                        outcome: outcome
+                    }
+                };
+            }
+
+            /* ---------------- OTP Modal ---------------- */
+            window.startPaymentFlow = function () {
+                showError("");
+                var built = validateAndBuildPayload();
+                if (built.error) {
+                    showError(built.error);
+                    return;
+                }
+                state.pendingPayload = built.payload;
+                if (built.needsOtp) {
+                    openOtpModal();
+                } else {
+                    executePayment(built.payload);
+                }
+            };
+
+            function openOtpModal() {
+                var modal = document.getElementById("otpModal");
+                var input = document.getElementById("otpInput");
+                var err = document.getElementById("otpError");
+                input.value = "";
+                err.hidden = true;
+                modal.hidden = false;
+                modal.setAttribute("aria-hidden", "false");
+                document.body.classList.add("modal-open");
+                setTimeout(function () { input.focus(); }, 60);
+            }
+
+            window.cancelOtp = function () {
+                var modal = document.getElementById("otpModal");
+                modal.hidden = true;
+                modal.setAttribute("aria-hidden", "true");
+                document.body.classList.remove("modal-open");
+            };
+
+            window.autoFillOtp = function () {
+                document.getElementById("otpInput").value = DEMO_OTP;
+                document.getElementById("otpError").hidden = true;
+            };
+
+            window.verifyOtpAndPay = function () {
+                var code = (document.getElementById("otpInput").value || "").trim();
+                var err = document.getElementById("otpError");
+                if (code !== DEMO_OTP) {
+                    err.textContent = "Invalid OTP. Please enter demo OTP 123456.";
+                    err.hidden = false;
+                    return;
+                }
+                cancelOtp();
+                if (state.pendingPayload) {
+                    executePayment(state.pendingPayload);
+                }
+            };
+
+            /* ---------------- Processing & API call ---------------- */
+            function setProcStep(index) {
+                var labels = [
+                    "Connecting to BeautyNest Pay sandbox…",
+                    "Verifying payment details…",
+                    "Authorizing transaction…",
+                    "Finalizing receipt…"
+                ];
+                for (var i = 1; i <= 4; i++) {
+                    var el = document.getElementById("pStep" + i);
+                    if (!el) continue;
+                    if (i < index) {
+                        el.textContent = "✓ " + labels[i - 1];
+                        el.className = "done";
+                    } else if (i === index) {
+                        el.textContent = "● " + labels[i - 1];
+                        el.className = "active";
+                    } else {
+                        el.textContent = "○ " + labels[i - 1];
+                        el.className = "";
+                    }
+                }
+            }
+
+            function sleep(ms) {
+                return new Promise(function (resolve) { setTimeout(resolve, ms); });
+            }
+
+            function fallbackTxnId() {
+                var d = new Date();
+                var stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+                var rnd = Math.floor(Math.random() * 0xffffff).toString(16).toUpperCase().padStart(6, "0");
+                return "BNPAY-" + stamp + "-" + rnd;
+            }
+
+            async function executePayment(payload) {
+                var payBtn = document.getElementById("payButton");
+                var procModal = document.getElementById("processingModal");
+                if (payBtn) payBtn.disabled = true;
+                procModal.hidden = false;
+                procModal.setAttribute("aria-hidden", "false");
+                document.body.classList.add("modal-open");
+
+                var apiPromise = null;
+                if (window.BN && typeof BN.createPayment === "function") {
+                    apiPromise = BN.createPayment({
+                        method: payload.method,
+                        methodDetail: payload.methodDetail,
+                        amount: payload.amount,
+                        orderCode: payload.orderCode,
+                        bookingCode: payload.bookingCode,
+                        mood: payload.mood,
+                        outcome: payload.outcome
+                    }).catch(function () { return null; });
+                }
+
+                setProcStep(1); await sleep(420);
+                setProcStep(2); await sleep(420);
+                setProcStep(3); await sleep(480);
+                var apiResult = apiPromise ? await apiPromise : null;
+                setProcStep(4); await sleep(360);
+
+                procModal.hidden = true;
+                procModal.setAttribute("aria-hidden", "true");
+                document.body.classList.remove("modal-open");
+                if (payBtn) payBtn.disabled = false;
+
+                var status = "Success";
+                var txnId = fallbackTxnId();
+                var timestamp = new Date().toLocaleString("en-IN");
+
+                if (apiResult && apiResult.payment) {
+                    status = apiResult.payment.status;
+                    txnId = apiResult.payment.transaction_id;
+                    if (apiResult.payment.created_at) {
+                        var s = String(apiResult.payment.created_at).trim();
+                        if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(s)) s = s.replace(" ", "T") + "Z";
+                        var parsed = new Date(s);
+                        if (!isNaN(parsed.getTime())) timestamp = parsed.toLocaleString("en-IN");
+                    }
+                } else {
+                    if (payload.outcome === "failed") status = "Failed";
+                    else if (payload.outcome === "pending") status = "Pending";
+                }
+
+                var methodDisplay = payload.methodDetail
+                    ? payload.label + " (" + payload.methodDetail + ")"
+                    : payload.label;
+
+                // Persist compatibility keys used by beauty-receipt.html & other pages
+                localStorage.setItem("beautyNestPaymentMode", payload.method);
+                localStorage.setItem("beautyNestPaymentMethod", methodDisplay);
+                localStorage.setItem("latestPaymentTxnId", txnId);
+                localStorage.setItem("latestPaymentAmount", String(payload.amount));
+                if (status === "Success") {
+                    localStorage.setItem("beautyNestPaymentDone", "true");
+                } else if (status === "Pending") {
+                    localStorage.setItem("beautyNestPaymentDone", "pending");
+                } else {
+                    localStorage.setItem("beautyNestPaymentDone", "false");
+                }
+
+                if (payload.orderCode) {
+                    localStorage.setItem("latestOrderCode", payload.orderCode);
+                    localStorage.setItem("latestOrderId", payload.orderCode);
+                }
+
+                renderResult({
+                    status: status,
+                    txnId: txnId,
+                    amount: payload.amount,
+                    methodDisplay: methodDisplay,
+                    orderCode: payload.orderCode,
+                    bookingCode: payload.bookingCode,
+                    timestamp: timestamp,
+                    savedToServer: !!(apiResult && apiResult.payment)
+                });
+
+                loadRecentPayments();
+            }
+
+            /* ---------------- Result View ---------------- */
+            function renderResult(res) {
+                document.getElementById("gatewayView").hidden = true;
+                var view = document.getElementById("resultView");
+                view.hidden = false;
+
+                var icon = document.getElementById("resultIcon");
+                var title = document.getElementById("resultTitle");
+                var sub = document.getElementById("resultSubtitle");
+                var stepEl = document.getElementById("stepPayment");
+                var rewardCard = document.getElementById("rewardCard");
+
+                if (res.status === "Success") {
+                    icon.className = "pg-result-icon success";
+                    icon.textContent = "✓";
+                    title.textContent = "Payment Successful!";
+                    sub.textContent = "Your BeautyNest demo payment has been completed" +
+                        (res.savedToServer ? " and saved to your account." : " in local demo mode.");
+                    if (stepEl) { stepEl.className = "done"; stepEl.querySelector("span").textContent = "✓"; }
+                    rewardCard.hidden = false;
+                } else if (res.status === "Pending") {
+                    icon.className = "pg-result-icon pending";
+                    icon.textContent = "⏳";
+                    title.textContent = "Payment Pending";
+                    sub.textContent = "Your order is recorded with Pay on Service / Pending status. Complete payment after your appointment or delivery.";
+                    rewardCard.hidden = false;
+                } else {
+                    icon.className = "pg-result-icon failed";
+                    icon.textContent = "✕";
+                    title.textContent = "Payment Declined (Simulated)";
+                    sub.textContent = "No money was charged. Reason: Bank declined this sandbox transaction (demo simulation). You can retry below.";
+                    rewardCard.hidden = true;
+                }
+
+                var badgeClass = res.status === "Success" ? "success" : res.status === "Pending" ? "pending" : "failed";
+                var rows = [
+                    ["Status", '<span class="pg-status-pill ' + badgeClass + '">' + esc(res.status) + "</span>"],
+                    ["Transaction ID", '<span id="txnText">' + esc(res.txnId) + '</span><button type="button" class="pg-copy-btn" onclick="copyTxnId()">Copy</button>'],
+                    ["Amount", "₹" + formatINR(res.amount)],
+                    ["Payment Method", esc(res.methodDisplay)],
+                    ["Date &amp; Time", esc(res.timestamp)]
+                ];
+                if (res.orderCode) rows.push(["Order Code", esc(res.orderCode)]);
+                if (res.bookingCode) rows.push(["Booking Code", esc(res.bookingCode)]);
+
+                document.getElementById("resultDetails").innerHTML = rows.map(function (r) {
+                    return '<div class="pg-receipt-row"><span>' + r[0] + "</span><strong>" + r[1] + "</strong></div>";
+                }).join("");
+
+                var actions = "";
+                if (res.status === "Failed") {
+                    actions += '<button type="button" class="pg-btn pg-btn-primary" onclick="retryPayment()">🔄 Retry Payment</button>';
+                    actions += '<a href="cart.html" class="pg-btn pg-btn-outline">Back to Cart</a>';
+                } else {
+                    actions += '<a href="beauty-receipt.html" class="pg-btn pg-btn-primary">🧾 View Digital Receipt</a>';
+                    if (res.orderCode) {
+                        actions += '<a href="order-confirmation.html" class="pg-btn pg-btn-secondary">🎉 Order Confirmation</a>';
+                    }
+                    actions += '<a href="order-tracking.html" class="pg-btn pg-btn-outline">📦 Track Order</a>';
+                }
+                document.getElementById("resultActions").innerHTML = actions;
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+
+            window.retryPayment = function () {
+                document.getElementById("resultView").hidden = true;
+                document.getElementById("gatewayView").hidden = false;
+                showError("");
+            };
+
+            window.copyTxnId = function () {
+                var el = document.getElementById("txnText");
+                if (!el) return;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(el.textContent).catch(function () {});
+                }
+            };
+
+            window.claimSparkle = function () {
+                var rewards = [
+                    "🌸 Surprise! You unlocked a FREE Nail Art Design Upgrade! (Demo)",
+                    "🎀 BeautyNest Gift Unlocked! Enjoy a special accessory surprise! (Demo)",
+                    "✨ Sparkle Bonus! Extra points on your next BeautyNest booking! (Demo)",
+                    "💎 Royal Beauty Surprise! Exclusive demo reward unlocked! (Demo)"
+                ];
+                var reveal = document.getElementById("rewardReveal");
+                var btn = document.getElementById("claimRewardBtn");
+                if (reveal) {
+                    reveal.textContent = rewards[Math.floor(Math.random() * rewards.length)];
+                    reveal.hidden = false;
+                }
+                if (btn) {
+                    btn.textContent = "🎉 Open Reward Animation";
+                    btn.onclick = function () {
+                        window.location.href = "reward-animation.html";
+                    };
+                }
+            };
+
+            /* ---------------- Load Order / Booking / Cart ---------------- */
+            function renderSummaryItems(items) {
+                var box = document.getElementById("summaryItems");
+                if (!box) return;
+                if (!items || !items.length) {
+                    box.innerHTML = '<p style="margin:0;color:var(--ink-soft);font-size:13px;">No items attached. Enter a demo amount below to test the gateway.</p>';
+                    return;
+                }
+                box.innerHTML = items.map(function (item) {
+                    var qty = Number(item.quantity || 1);
+                    var price = Number(item.price || 0);
+                    return '<div class="pg-item">' +
+                        '<div><span class="pg-item-name">' + esc(item.name || "BeautyNest Item") + '</span>' +
+                        '<span class="pg-item-qty">Qty ' + qty + '</span></div>' +
+                        '<span class="pg-item-price">₹' + formatINR(price * qty) + '</span>' +
+                    '</div>';
+                }).join("");
+            }
+
+            async function loadOrderContext() {
+                var params = new URLSearchParams(window.location.search);
+                var queryOrder = params.get("order");
+                var queryBooking = params.get("booking");
+                var queryAmount = Number(params.get("amount")) || 0;
+
+                state.orderCode = queryOrder || localStorage.getItem("latestOrderCode") || null;
+                state.bookingCode = queryBooking || null;
+
+                var badgeWrap = document.getElementById("orderRefWrap");
+                var badge = document.getElementById("orderRefBadge");
+                var loaded = false;
+
+                if (window.BN && BN.isLoggedIn() && state.orderCode) {
+                    try {
+                        var orderRes = await BN.getOrder(state.orderCode);
+                        if (orderRes && orderRes.order) {
+                            var order = orderRes.order;
+                            state.orderCode = order.code;
+                            state.items = order.items || [];
+                            badgeWrap.hidden = false;
+                            badge.textContent = "Order " + order.code;
+                            renderSummaryItems(state.items);
+                            setAmount(order.total);
+                            loaded = true;
+                        }
+                    } catch (err) { /* fallback below */ }
+                }
+
+                if (!loaded && window.BN && state.bookingCode) {
+                    try {
+                        var bkRes = await BN.getBooking(state.bookingCode);
+                        if (bkRes && bkRes.booking) {
+                            var bk = bkRes.booking;
+                            state.items = [{ name: bk.service + " (" + (bk.professional || "Beautician") + ")", price: bk.price || 0, quantity: 1 }];
+                            badgeWrap.hidden = false;
+                            badge.textContent = "Booking " + bk.code;
+                            renderSummaryItems(state.items);
+                            setAmount(bk.price || 0);
+                            loaded = true;
+                        }
+                    } catch (err) { /* fallback below */ }
+                }
+
+                if (!loaded) {
+                    var cart = [];
+                    try { cart = JSON.parse(localStorage.getItem("beautyNestCart")) || []; } catch (e) {}
+                    if (cart.length > 0) {
+                        state.items = cart;
+                        renderSummaryItems(cart);
+                        var total = cart.reduce(function (s, i) { return s + (Number(i.price) || 0) * (Number(i.quantity) || 1); }, 0);
+                        setAmount(total);
+                        loaded = true;
+                    } else if (queryAmount > 0 || Number(localStorage.getItem("latestOrderTotal")) > 0) {
+                        var fallbackTotal = queryAmount > 0 ? queryAmount : Number(localStorage.getItem("latestOrderTotal"));
+                        if (state.orderCode) {
+                            badgeWrap.hidden = false;
+                            badge.textContent = "Order " + state.orderCode;
+                        }
+                        renderSummaryItems([{ name: "BeautyNest Order Total", price: fallbackTotal, quantity: 1 }]);
+                        setAmount(fallbackTotal);
+                        loaded = true;
+                    }
+                }
+
+                if (!loaded) {
+                    renderSummaryItems([]);
+                    document.getElementById("customAmountBox").hidden = false;
+                    var customInput = document.getElementById("customAmountInput");
+                    customInput.value = "499";
+                    setAmount(499);
+                    customInput.addEventListener("input", function () {
+                        setAmount(Number(customInput.value) || 0);
+                    });
+                }
+            }
+
+            async function loadRecentPayments() {
+                var card = document.getElementById("historyCard");
+                var list = document.getElementById("historyList");
+                if (!window.BN || !BN.isLoggedIn() || !card || !list) return;
+                try {
+                    var data = await BN.myPayments();
+                    var rows = (data && data.payments ? data.payments : []).slice(0, 4);
+                    if (!rows.length) {
+                        card.hidden = true;
+                        return;
+                    }
+                    card.hidden = false;
+                    list.innerHTML = rows.map(function (p) {
+                        var cls = p.status === "Success" ? "success" : p.status === "Pending" ? "pending" : "failed";
+                        return '<div class="pg-history-item">' +
+                            '<div><strong>' + esc(p.transaction_id) + '</strong><br>' +
+                            '<span style="color:var(--ink-soft);">' + esc(p.method.toUpperCase()) + (p.order_code ? " · " + esc(p.order_code) : "") + '</span></div>' +
+                            '<div style="text-align:right;"><strong>₹' + formatINR(p.amount) + '</strong><br>' +
+                            '<span class="pg-status-pill ' + cls + '">' + esc(p.status) + '</span></div>' +
+                        '</div>';
+                    }).join("");
+                } catch (err) {
+                    card.hidden = true;
+                }
+            }
+
+            /* ---------------- Wire up events ---------------- */
+            document.addEventListener("DOMContentLoaded", function () {
+                drawDemoQr();
+
+                var savedMood = localStorage.getItem("beautyNestMood");
+                if (savedMood && MOOD_MESSAGES[savedMood]) {
+                    window.selectMood(savedMood);
+                }
+
+                // Card formatting listeners
+                var cardNum = document.getElementById("cardNumberInput");
+                cardNum.addEventListener("input", function () {
+                    var digits = cardNum.value.replace(/\D/g, "").slice(0, 19);
+                    cardNum.value = digits.replace(/(\d{4})(?=\d)/g, "$1 ");
+                    showError("");
+                    updateCardPreview();
+                });
+                document.getElementById("cardNameInput").addEventListener("input", function () {
+                    showError("");
+                    updateCardPreview();
+                });
+                var expInput = document.getElementById("cardExpiryInput");
+                expInput.addEventListener("input", function () {
+                    var d = expInput.value.replace(/\D/g, "").slice(0, 4);
+                    expInput.value = d.length > 2 ? d.slice(0, 2) + "/" + d.slice(2) : d;
+                    showError("");
+                    updateCardPreview();
+                });
+                var cvvInput = document.getElementById("cardCvvInput");
+                cvvInput.addEventListener("input", function () {
+                    cvvInput.value = cvvInput.value.replace(/\D/g, "").slice(0, 4);
+                    showError("");
+                });
+
+                document.getElementById("bankSelect").addEventListener("change", function (e) {
+                    state.bank = e.target.value;
+                    document.querySelectorAll("#bankGrid .pg-choice-card").forEach(function (b) {
+                        b.classList.toggle("active", b.getAttribute("data-bank") === state.bank);
+                    });
+                });
+
+                document.getElementById("walletPhoneInput").addEventListener("input", function (e) {
+                    e.target.value = e.target.value.replace(/\D/g, "").slice(0, 10);
+                    showError("");
+                });
+
+                document.getElementById("otpInput").addEventListener("input", function (e) {
+                    e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6);
+                });
+
+                document.addEventListener("keydown", function (e) {
+                    var otpOpen = !document.getElementById("otpModal").hidden;
+                    if (otpOpen && e.key === "Escape") cancelOtp();
+                    if (otpOpen && e.key === "Enter") { e.preventDefault(); verifyOtpAndPay(); }
+                });
+
+                var boot = function () {
+                    if (window.BN && BN.user && BN.user.phone) {
+                        var wp = document.getElementById("walletPhoneInput");
+                        if (wp && !wp.value) wp.value = String(BN.user.phone).replace(/\D/g, "").slice(0, 10);
+                    }
+                    loadOrderContext();
+                    loadRecentPayments();
+                };
+
+                if (window.BN && BN.ready) {
+                    BN.ready.then(boot);
+                } else {
+                    boot();
+                }
+            });
+        })();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Digital Beauty Receipt - BeautyNest</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<button onclick="history.back()" id="globalBackBtn" aria-label="Go back" title="Go back">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H6M12 5l-7 7 7 7"/></svg>
+    <span>Back</span>
+</button>
+<style>
+    #globalBackBtn {
+        position: fixed;
+        top: 18px;
+        left: 18px;
+        z-index: 9999;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: none;
+        background: rgba(255, 255, 255, 0.9);
+        color: #b02a5b;
+        padding: 8px 14px 8px 10px;
+        border-radius: 999px;
+        box-shadow: 0 10px 40px -20px rgba(176, 42, 91, 0.8);
+        cursor: pointer;
+        font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        font-weight: 600;
+        font-size: 0.95rem;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+    #globalBackBtn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 50px -18px rgba(176, 42, 91, 0.9);
+    }
+    @media (max-width: 640px) {
+        #globalBackBtn span { display: none; }
+        #globalBackBtn { padding: 10px; border-radius: 50%; }
+    }
+</style>
+
+    <!-- NAVBAR -->
+
+    <nav class="navbar">
+
+        <div class="logo-container">
+            <img src="images/beautynest-logo.png"
+                 alt="BeautyNest Logo"
+                 class="beautynest-logo">
+        </div>
+
+        <div class="nav-links">
+
+            <a href="customer-dashboard.html">Home</a>
+            <a href="services.html">Services</a>
+            <a href="accessories.html">Accessories</a>
+            <a href="booking.html">Booking</a>
+            <a href="cart.html">Cart</a>
+
+        </div>
+
+    </nav>
+
+
+    <!-- DIGITAL BEAUTY RECEIPT -->
+
+    <section class="beauty-receipt-section">
+
+        <h1>🧾 Digital Beauty Receipt</h1>
+
+        <p class="receipt-subtitle">
+            Your BeautyNest order and booking receipt
+        </p>
+
+
+        <div class="receipt-box">
+
+            <div class="receipt-header">
+
+                <h2><img src="images/beautynest-logo.png" alt="" class="bn-inline-logo" style="height:1em;width:auto;vertical-align:-0.14em;margin-right:0.28em;border-radius:6px;display:inline-block;"> BeautyNest</h2>
+
+                <p>
+                    Om Beauty Services
+                </p>
+
+            </div>
+
+
+            <hr>
+
+
+            <div class="receipt-info">
+
+                <p>
+                    <strong>Receipt ID:</strong>
+                    <span id="receiptId">BN1001</span>
+                </p>
+
+                <p>
+                    <strong>Customer Name:</strong>
+                    <span id="customerName">BeautyNest Customer</span>
+                </p>
+
+                <p>
+                    <strong>Date:</strong>
+                    <span id="receiptDate"></span>
+                </p>
+
+                <p>
+                    <strong>Payment Status:</strong>
+                    <span class="paid-status" id="paymentStatus">
+                        Pending
+                    </span>
+                </p>
+
+                <p id="paymentMethodRow" style="display:none;">
+                    <strong>Payment Method:</strong>
+                    <span id="paymentMethodText"></span>
+                </p>
+
+                <p id="transactionIdRow" style="display:none;">
+                    <strong>Transaction ID:</strong>
+                    <span id="transactionIdText"></span>
+                </p>
+
+            </div>
+
+
+            <hr>
+
+
+            <!-- ORDER ITEMS -->
+
+            <h3>Order Details</h3>
+
+            <div id="receiptItems">
+
+                <p class="receipt-empty">
+                    No order items found.
+                </p>
+
+            </div>
+
+
+            <hr>
+
+
+            <!-- TOTAL -->
+
+            <div class="receipt-total">
+
+                <strong>Total Amount</strong>
+
+                <strong>
+                    ₹<span id="receiptTotal">0</span>
+                </strong>
+
+            </div>
+
+
+            <div class="receipt-success" id="paymentSuccessMsg">
+
+                ✓ Payment completed successfully
+
+            </div>
+
+
+            <!-- BUTTONS -->
+
+            <div class="receipt-buttons">
+
+                <button onclick="window.print()">
+                    🖨️ Print Receipt
+                </button>
+
+                <button onclick="goToTracking()">
+                    📦 Track My Order
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <script src="api.js"></script>
+
+    <script>
+
+        // SQLite stores timestamps as "YYYY-MM-DD HH:MM:SS" (UTC). That format
+        // is not ISO-8601, so some browsers (Firefox/Safari) return Invalid
+        // Date. Normalise it before parsing.
+        function formatDbDate(value) {
+            if (!value) return "";
+            let s = String(value).trim();
+            if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(s)) {
+                s = s.replace(" ", "T") + "Z";
+            }
+            const d = new Date(s);
+            return isNaN(d.getTime())
+                ? String(value).slice(0, 10)
+                : d.toLocaleDateString("en-IN");
+        }
+
+        function renderItems(items) {
+
+            const receiptItems =
+                document.getElementById("receiptItems");
+
+            const receiptTotal =
+                document.getElementById("receiptTotal");
+
+            let total = 0;
+
+            if (items.length > 0) {
+
+                receiptItems.innerHTML = "";
+
+                items.forEach(function (item) {
+
+                    const itemPrice = Number(item.price) || 0;
+                    const quantity = Number(item.quantity) || 1;
+                    const itemTotal = itemPrice * quantity;
+
+                    total += itemTotal;
+
+                    receiptItems.innerHTML += `
+
+                        <div class="receipt-item">
+
+                            <div>
+
+                                <strong>
+                                    ${item.name || "BeautyNest Item"}
+                                </strong>
+
+                                <p>
+                                    Quantity: ${quantity}
+                                </p>
+
+                            </div>
+
+                            <strong>
+                                ₹${itemTotal}
+                            </strong>
+
+                        </div>
+
+                    `;
+
+                });
+
+            }
+
+            receiptTotal.textContent = total;
+
+            return total;
+
+        }
+
+
+        function loadReceipt() {
+
+            const cart =
+                JSON.parse(
+                    localStorage.getItem("beautyNestCart")
+                ) || [];
+
+
+            const receiptItems =
+                document.getElementById("receiptItems");
+
+            const receiptTotal =
+                document.getElementById("receiptTotal");
+
+            const paymentStatus =
+                document.getElementById("paymentStatus");
+            const paymentSuccessMsg =
+                document.getElementById("paymentSuccessMsg");
+
+            const paid = localStorage.getItem("beautyNestPaymentDone") === "true";
+
+            if (paymentStatus) {
+                paymentStatus.textContent = paid ? "Paid" : "Pending";
+                paymentStatus.classList.toggle("paid-status", paid);
+            }
+            if (paymentSuccessMsg) {
+                paymentSuccessMsg.style.display = paid ? "block" : "none";
+            }
+
+
+            let total = 0;
+
+
+            if (cart.length > 0) {
+
+                receiptItems.innerHTML = "";
+
+
+                cart.forEach(function(item) {
+
+                    const itemPrice =
+                        Number(item.price) || 0;
+
+                    const quantity =
+                        Number(item.quantity) || 1;
+
+                    const itemTotal =
+                        itemPrice * quantity;
+
+
+                    total += itemTotal;
+
+
+                    receiptItems.innerHTML += `
+
+                        <div class="receipt-item">
+
+                            <div>
+
+                                <strong>
+                                    ${item.name || "BeautyNest Item"}
+                                </strong>
+
+                                <p>
+                                    Quantity: ${quantity}
+                                </p>
+
+                            </div>
+
+                            <strong>
+                                ₹${itemTotal}
+                            </strong>
+
+                        </div>
+
+                    `;
+
+                });
+
+            }
+
+
+            receiptTotal.textContent = total;
+
+
+            document.getElementById("receiptDate")
+                .textContent =
+                new Date().toLocaleDateString("en-IN");
+
+        }
+
+
+        function goToTracking() {
+
+            window.location.href =
+                "order-tracking.html";
+
+        }
+
+
+        function applyPaymentDisplay(statusText, methodText, txnId) {
+            const paymentStatus = document.getElementById("paymentStatus");
+            const paymentSuccessMsg = document.getElementById("paymentSuccessMsg");
+            const methodRow = document.getElementById("paymentMethodRow");
+            const methodEl = document.getElementById("paymentMethodText");
+            const txnRow = document.getElementById("transactionIdRow");
+            const txnEl = document.getElementById("transactionIdText");
+
+            const normalized = String(statusText || "Pending");
+            const paid = normalized === "Paid" || normalized === "Success";
+
+            if (paymentStatus) {
+                paymentStatus.textContent = normalized;
+                paymentStatus.classList.toggle("paid-status", paid);
+            }
+            if (paymentSuccessMsg) {
+                paymentSuccessMsg.style.display = paid ? "block" : "none";
+            }
+            if (methodRow && methodEl) {
+                if (methodText) {
+                    methodEl.textContent = methodText;
+                    methodRow.style.display = "block";
+                } else {
+                    methodRow.style.display = "none";
+                }
+            }
+            if (txnRow && txnEl) {
+                if (txnId) {
+                    txnEl.textContent = txnId;
+                    txnRow.style.display = "block";
+                } else {
+                    txnRow.style.display = "none";
+                }
+            }
+        }
+
+        function localPaymentStatus() {
+            const flag = localStorage.getItem("beautyNestPaymentDone");
+            if (flag === "true") return "Paid";
+            if (flag === "false") return "Failed";
+            return "Pending";
+        }
+
+        function loadReceiptFromApi() {
+
+            const code = localStorage.getItem("latestOrderCode");
+
+            applyPaymentDisplay(
+                localPaymentStatus(),
+                localStorage.getItem("beautyNestPaymentMethod") || "",
+                localStorage.getItem("latestPaymentTxnId") || ""
+            );
+
+            if (!window.BN || !code) {
+
+                loadReceipt();
+
+                return;
+
+            }
+
+            BN.getOrder(code)
+                .then(function (res) {
+
+                    const order = res.order;
+
+                    document.getElementById("receiptId").textContent =
+                        order.code;
+
+                    document.getElementById("customerName").textContent =
+                        order.name;
+
+                    document.getElementById("receiptDate").textContent =
+                        formatDbDate(order.created_at);
+
+                    applyPaymentDisplay(
+                        order.payment_status || localPaymentStatus(),
+                        order.payment_method || localStorage.getItem("beautyNestPaymentMethod") || "",
+                        order.transaction_id || localStorage.getItem("latestPaymentTxnId") || ""
+                    );
+
+                    renderItems(order.items || []);
+
+                })
+                .catch(function () {
+                    loadReceipt();
+                });
+
+        }
+
+
+        loadReceiptFromApi();
+
+    </script>
+
+</body>
+
+</html>

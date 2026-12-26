@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Service Area Checker - BeautyNest</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<button onclick="history.back()" id="globalBackBtn" aria-label="Go back" title="Go back">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H6M12 5l-7 7 7 7"/></svg>
+    <span>Back</span>
+</button>
+<style>
+    #globalBackBtn {
+        position: fixed;
+        top: 18px;
+        left: 18px;
+        z-index: 9999;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: none;
+        background: rgba(255, 255, 255, 0.9);
+        color: #b02a5b;
+        padding: 8px 14px 8px 10px;
+        border-radius: 999px;
+        box-shadow: 0 10px 40px -20px rgba(176, 42, 91, 0.8);
+        cursor: pointer;
+        font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        font-weight: 600;
+        font-size: 0.95rem;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+    #globalBackBtn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 50px -18px rgba(176, 42, 91, 0.9);
+    }
+    @media (max-width: 640px) {
+        #globalBackBtn span { display: none; }
+        #globalBackBtn { padding: 10px; border-radius: 50%; }
+    }
+</style>
+
+    <!-- NAVBAR -->
+
+    <nav class="navbar">
+
+        <div class="logo-container">
+            <img src="images/beautynest-logo.png"
+                 alt="BeautyNest Logo"
+                 class="beautynest-logo">
+        </div>
+
+        <div class="nav-links">
+
+            <a href="home.html">Home</a>
+            <a href="services.html">Services</a>
+            <a href="accessories.html">Accessories</a>
+            <a href="booking.html">Booking</a>
+            <a href="cart.html">Cart</a>
+
+        </div>
+
+    </nav>
+
+
+    <!-- SERVICE AREA CHECKER -->
+
+    <section class="service-area-section">
+
+        <h1>📍 Service Area Checker</h1>
+
+        <p class="service-area-subtitle">
+            Check whether BeautyNest services are available in your area.
+        </p>
+
+
+        <div class="area-checker-box">
+
+            <label for="pincode">
+                Enter your PIN Code
+            </label>
+
+            <input
+                type="text"
+                id="pincode"
+                placeholder="Enter 6-digit PIN code"
+                maxlength="6"
+            >
+
+            <button onclick="checkServiceArea()">
+                Check Availability
+            </button>
+
+
+            <div id="areaResult"></div>
+
+        </div>
+
+    </section>
+
+
+    <script src="api.js"></script>
+
+    <script>
+
+        function checkServiceArea() {
+
+            const pincode =
+                document.getElementById("pincode").value.trim();
+
+            const result =
+                document.getElementById("areaResult");
+
+
+            if (pincode === "") {
+
+                result.innerHTML =
+                    "<p class='area-error'>Please enter your PIN code.</p>";
+
+                return;
+            }
+
+
+            if (!/^\d{6}$/.test(pincode)) {
+
+                result.innerHTML =
+                    "<p class='area-error'>Please enter a valid 6-digit PIN code.</p>";
+
+                return;
+            }
+
+
+            /* DEMO SUPPORTED AREAS (fallback) */
+
+            const supportedAreas = {
+
+                "560020": "Available",
+                "560003": "Available",
+                "560010": "Available",
+                "560034": "Available",
+                "560040": "Not Available"
+
+            };
+
+            function render(available) {
+
+            if (available) {
+
+                result.innerHTML = `
+
+                    <div class="area-success">
+
+                        <h2>✓ Service Available</h2>
+
+                        <p>
+                            BeautyNest services are available
+                            in PIN code <strong>${pincode}</strong>.
+                        </p>
+
+                        <p>
+                            You can continue to browse services
+                            and book your appointment.
+                        </p>
+
+                        <a href="services.html">
+                            Browse Services
+                        </a>
+
+                    </div>
+
+                `;
+
+            } else {
+
+                result.innerHTML = `
+
+                    <div class="area-unavailable">
+
+                        <h2>Sorry!</h2>
+
+                        <p>
+                            BeautyNest services are currently
+                            not available in PIN code
+                            <strong>${pincode}</strong>.
+                        </p>
+
+                        <p>
+                            Please try another PIN code.
+                        </p>
+
+                    </div>
+
+                `;
+
+            }
+
+            }
+
+            if (window.BN) {
+
+                BN.checkServiceArea(pincode)
+                    .then(function (res) { render(res.available); })
+                    .catch(function () { render(supportedAreas[pincode] === "Available"); });
+
+            } else {
+
+                render(supportedAreas[pincode] === "Available");
+
+            }
+
+        }
+
+    </script>
+
+</body>
+</html>

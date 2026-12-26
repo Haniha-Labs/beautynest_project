@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>BeautyNest - Custom Design</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<button onclick="history.back()" id="globalBackBtn" aria-label="Go back" title="Go back">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H6M12 5l-7 7 7 7"/></svg>
+    <span>Back</span>
+</button>
+<style>
+    #globalBackBtn {
+        position: fixed;
+        top: 18px;
+        left: 18px;
+        z-index: 9999;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: none;
+        background: rgba(255, 255, 255, 0.9);
+        color: #b02a5b;
+        padding: 8px 14px 8px 10px;
+        border-radius: 999px;
+        box-shadow: 0 10px 40px -20px rgba(176, 42, 91, 0.8);
+        cursor: pointer;
+        font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        font-weight: 600;
+        font-size: 0.95rem;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+    #globalBackBtn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 50px -18px rgba(176, 42, 91, 0.9);
+    }
+    @media (max-width: 640px) {
+        #globalBackBtn span { display: none; }
+        #globalBackBtn { padding: 10px; border-radius: 50%; }
+    }
+</style>
+
+    <!-- Navigation Bar -->
+
+    <nav class="navbar">
+
+        <h2 class="logo"><img src="images/beautynest-logo.png" alt="" class="bn-inline-logo" style="height:1em;width:auto;vertical-align:-0.14em;margin-right:0.28em;border-radius:6px;display:inline-block;"> BeautyNest</h2>
+
+        <div class="nav-links">
+
+            <a href="customer-dashboard.html">Home</a>
+
+            <a href="services.html">Services</a>
+
+            <a href="booking.html">Booking</a>
+
+            <a href="login.html">Login</a>
+
+        </div>
+
+    </nav>
+
+
+    <!-- =========================
+         CUSTOM DESIGN FORM STYLES
+    ========================== -->
+
+    <style>
+        .custom-design-page {
+            max-width: 780px;
+            margin: 56px auto 80px;
+            padding: 0 20px;
+            text-align: left;
+        }
+
+        .cd-head {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .custom-design-page .cd-head h1 {
+            margin: 12px 0 10px;
+            font-size: clamp(30px, 4vw, 40px);
+            line-height: 1.15;
+            color: #b02a5b;
+        }
+
+        .cd-eyebrow {
+            display: inline-block;
+            padding: 7px 14px;
+            border-radius: 999px;
+            background: #ffe9f3;
+            border: 1px solid #f6cbdf;
+            color: #b02a5b;
+            font-size: 12.5px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .custom-design-page .cd-head p {
+            max-width: 560px;
+            margin: 0 auto;
+            color: #7a5568;
+            font-size: 15.5px;
+            line-height: 1.6;
+        }
+
+        .custom-form {
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+            padding: 32px;
+            border-radius: 24px;
+            border: 1px solid #f7d9e7;
+            background: linear-gradient(180deg, #ffffff, #fffafc);
+            box-shadow: 0 26px 60px -38px rgba(176, 42, 91, 0.55);
+        }
+
+        .cd-step + .cd-step {
+            margin-top: 28px;
+            padding-top: 28px;
+            border-top: 1px dashed #f2d3e2;
+        }
+
+        .cd-step-head {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .cd-step-num {
+            flex: 0 0 auto;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #ff7fb2, #d63384);
+            color: #fff;
+            font-weight: 700;
+            font-size: 15px;
+            box-shadow: 0 8px 18px -8px rgba(214, 51, 132, 0.8);
+        }
+
+        .cd-step-num-plain {
+            background: #fde7f1;
+            color: #b02a5b;
+            box-shadow: none;
+            font-size: 18px;
+        }
+
+        .cd-step-copy h2 {
+            margin: 0 0 4px;
+            font-size: 18px;
+            color: #8b2b5a;
+        }
+
+        .cd-step-copy p {
+            margin: 0;
+            font-size: 13.5px;
+            line-height: 1.5;
+            color: #8a6a7c;
+        }
+
+        .custom-form .cd-field label {
+            display: block;
+            margin: 0 0 8px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #6d3352;
+        }
+
+        .custom-form .cd-field input,
+        .custom-form .cd-field select,
+        .custom-form .cd-field textarea {
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 12px 14px;
+            border: 1.5px solid #f0d3e1;
+            border-radius: 12px;
+            background: #fffafc;
+            color: #3b2333;
+            font-family: inherit;
+            font-size: 15px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+
+        .custom-form .cd-field input:focus,
+        .custom-form .cd-field select:focus,
+        .custom-form .cd-field textarea:focus {
+            outline: none;
+            border-color: #d63384;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(214, 51, 132, 0.1);
+        }
+
+        .custom-form .cd-field textarea {
+            min-height: 120px;
+            resize: vertical;
+            line-height: 1.55;
+        }
+
+        .cd-field + .cd-field {
+            margin-top: 16px;
+        }
+
+        /* Upload area */
+
+        .custom-form .cd-field .cd-file-input {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .custom-form .cd-field .cd-dropzone {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            padding: 28px 18px;
+            border-radius: 16px;
+            border: 1.5px dashed #eab7d1;
+            background: #fff7fb;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .cd-dropzone:hover {
+            border-color: #d63384;
+            background: #fff1f8;
+        }
+
+        .cd-file-input:focus-visible + .cd-dropzone {
+            border-color: #d63384;
+            box-shadow: 0 0 0 4px rgba(214, 51, 132, 0.12);
+        }
+
+        .cd-drop-icon {
+            font-size: 26px;
+            line-height: 1;
+        }
+
+        .cd-drop-title {
+            font-weight: 700;
+            color: #a12a5e;
+            font-size: 15px;
+        }
+
+        .cd-drop-hint {
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 12.5px;
+            color: #9a7587;
+        }
+
+        /* Design preview */
+
+        .design-preview {
+            margin-top: 18px;
+            padding: 18px;
+            border-radius: 16px;
+            border: 1px solid #f4d6e4;
+            background: #fff8fb;
+        }
+
+        .cd-preview-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .design-preview .cd-preview-head h3 {
+            margin: 0;
+            font-size: 15px;
+            color: #8b2b5a;
+        }
+
+        .cd-pill {
+            padding: 5px 11px;
+            border-radius: 999px;
+            background: #f4e2eb;
+            color: #97506f;
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            white-space: nowrap;
+        }
+
+        .design-preview.has-image .cd-pill {
+            background: #e5f6ec;
+            color: #28784a;
+        }
+
+        .design-preview.is-locked .cd-pill {
+            background: #ffe5f1;
+            color: #b02a5b;
+        }
+
+        .cd-preview-body {
+            border-radius: 12px;
+            overflow: hidden;
+            background: #fff;
+            border: 1px dashed #f0d3e1;
+        }
+
+        .design-preview .cd-preview-empty {
+            margin: 0;
+            padding: 28px 16px;
+            text-align: center;
+            color: #a08092;
+            font-size: 13.5px;
+        }
+
+        .design-preview img {
+            display: none;
+            width: 100%;
+            max-height: 340px;
+            object-fit: contain;
+            border-radius: 12px;
+        }
+
+        .design-preview.has-image img {
+            display: block;
+        }
+
+        .design-preview.has-image .cd-preview-empty {
+            display: none;
+        }
+
+        .custom-design-page .cd-status {
+            margin: 10px 0 0;
+            min-height: 18px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #2f7d52;
+            line-height: 1.5;
+        }
+
+        .cd-preview-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        /* Buttons inside the cards */
+
+        .custom-form .cd-btn,
+        .swap-design .cd-btn {
+            width: auto;
+            margin: 0;
+            padding: 11px 18px;
+            border-radius: 999px;
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .custom-form .cd-btn-soft,
+        .swap-design .cd-btn-soft {
+            background: #fde7f1;
+            color: #a12a5e;
+            border: 1px solid #f2bed7;
+        }
+
+        .custom-form .cd-btn-soft:hover,
+        .swap-design .cd-btn-soft:hover {
+            background: #fbd7e8;
+            color: #8b1f4c;
+            transform: translateY(-1px);
+        }
+
+        .custom-form .cd-btn-primary {
+            background: linear-gradient(90deg, #e0569b, #b02a5b);
+            color: #fff;
+            border: none;
+            box-shadow: 0 12px 24px -12px rgba(176, 42, 91, 0.85);
+        }
+
+        .custom-form .cd-btn-primary:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 16px 28px -12px rgba(176, 42, 91, 0.9);
+        }
+
+        .custom-form .cd-btn-soft:disabled,
+        .custom-form .cd-btn-primary:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Date + time row */
+
+        .cd-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        /* Submit */
+
+        .custom-form .cd-submit {
+            width: 100%;
+            margin-top: 28px;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(90deg, #e0569b, #b02a5b);
+            color: #fff;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            box-shadow: 0 18px 34px -18px rgba(176, 42, 91, 0.9);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+
+        .custom-form .cd-submit:hover {
+            background: linear-gradient(90deg, #d94a8f, #9c2350);
+            transform: translateY(-2px);
+            box-shadow: 0 22px 38px -18px rgba(176, 42, 91, 0.95);
+        }
+
+        /* Swap card */
+
+        .swap-design {
+            margin-top: 26px;
+            padding: 28px 32px;
+            border-radius: 22px;
+            border: 1px solid #f7d9e7;
+            background: #fff;
+            box-shadow: 0 20px 46px -38px rgba(176, 42, 91, 0.5);
+            text-align: left;
+        }
+
+        .swap-design .cd-step-head {
+            margin-bottom: 16px;
+        }
+
+        .swap-design .cd-field label {
+            display: block;
+            margin: 0 0 8px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #6d3352;
+        }
+
+        .swap-design input[type="file"] {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px 12px;
+            border: 1.5px solid #f0d3e1;
+            border-radius: 12px;
+            background: #fffafc;
+            color: #6d3352;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .swap-design input[type="file"]:focus {
+            outline: none;
+            border-color: #d63384;
+            box-shadow: 0 0 0 4px rgba(214, 51, 132, 0.1);
+        }
+
+        .swap-design img {
+            display: none;
+            width: 100%;
+            max-height: 300px;
+            object-fit: contain;
+            margin-top: 14px;
+            border-radius: 12px;
+            border: 1px solid #f4d6e4;
+            background: #fff8fb;
+        }
+
+        .swap-design .cd-btn {
+            margin-top: 14px;
+        }
+
+        @media (max-width: 640px) {
+            .custom-design-page {
+                margin: 44px auto 60px;
+                padding: 0 14px;
+            }
+
+            .custom-form,
+            .swap-design {
+                padding: 22px 18px;
+                border-radius: 18px;
+            }
+
+            .cd-row {
+                grid-template-columns: 1fr;
+            }
+
+            .cd-preview-actions .cd-btn {
+                flex: 1 1 140px;
+            }
+        }
+    </style>
+
+
+    <!-- Custom Design Section -->
+
+    <section class="custom-design-page">
+
+        <div class="cd-head">
+
+            <span class="cd-eyebrow">✨ Personalised for you</span>
+
+            <h1>Custom Design Service</h1>
+
+            <p>
+                Have your own Nail Art or Mehendi design?
+                Upload it and tell us what you want.
+            </p>
+
+        </div>
+
+
+        <form class="custom-form" id="customDesignForm">
+
+            <!-- 1. Service -->
+
+            <div class="cd-step">
+
+                <div class="cd-step-head">
+
+                    <span class="cd-step-num">1</span>
+
+                    <div class="cd-step-copy">
+                        <h2>Choose your service</h2>
+                        <p>Pick the type of design you would like us to create.</p>
+                    </div>
+
+                </div>
+
+                <div class="cd-field">
+
+                    <label for="service">Service</label>
+
+                    <select id="service" required>
+
+                        <option value="">Select a service</option>
+
+                        <option value="Nail Art">Nail Art</option>
+
+                        <option value="Mehendi">Mehendi</option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <!-- 2. Upload -->
+
+            <div class="cd-step">
+
+                <div class="cd-step-head">
+
+                    <span class="cd-step-num">2</span>
+
+                    <div class="cd-step-copy">
+                        <h2>Upload your design</h2>
+                        <p>Add a reference image so we can recreate your look.</p>
+                    </div>
+
+                </div>
+
+                <div class="cd-field">
+
+                    <label for="design">Your design</label>
+
+                    <input
+                        type="file"
+                        id="design"
+                        accept="image/*"
+                        class="cd-file-input"
+                    >
+
+                    <label class="cd-dropzone" for="design">
+
+                        <span class="cd-drop-icon">🖼️</span>
+                        <span class="cd-drop-title">Click to upload your design</span>
+                        <span class="cd-drop-hint" id="designFileName">PNG, JPG or WEBP image</span>
+
+                    </label>
+
+                </div>
+
+                <!-- Design Preview -->
+
+                <div class="design-preview" id="designPreviewWrap">
+
+                    <div class="cd-preview-head">
+
+                        <h3>Design preview</h3>
+
+                        <span class="cd-pill" id="designPreviewPill">No file yet</span>
+
+                    </div>
+
+                    <div class="cd-preview-body">
+
+                        <p class="cd-preview-empty" id="designPreviewEmpty">
+                            Upload a design to see it here.
+                        </p>
+
+                        <img id="designPreview"
+                             src=""
+                             alt="Your Design Preview">
+
+                    </div>
+
+                    <p id="lockStatus" class="cd-status" role="status"></p>
+
+                    <div class="cd-preview-actions">
+
+                        <button type="button"
+                                id="lockDesignBtn"
+                                class="cd-btn cd-btn-soft"
+                                onclick="lockDesign()">
+                            🔒 Lock Design
+                        </button>
+
+                        <button type="button"
+                                id="bookServiceBtn"
+                                class="cd-btn cd-btn-primary"
+                                onclick="bookService()"
+                                disabled>
+                            📅 Book Service
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- 3. Details -->
+
+            <div class="cd-step">
+
+                <div class="cd-step-head">
+
+                    <span class="cd-step-num">3</span>
+
+                    <div class="cd-step-copy">
+                        <h2>Tell us what you want</h2>
+                        <p>Describe your idea and choose a preferred date and time.</p>
+                    </div>
+
+                </div>
+
+                <div class="cd-field">
+
+                    <label for="description">Describe your requirement</label>
+
+                    <textarea
+                        id="description"
+                        rows="5"
+                        placeholder="Tell us how you want the design..."
+                        required></textarea>
+
+                </div>
+
+                <div class="cd-row">
+
+                    <div class="cd-field">
+
+                        <label for="date">Preferred date</label>
+
+                        <input
+                            type="date"
+                            id="date"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="cd-field">
+
+                        <label for="time">Preferred time</label>
+
+                        <input
+                            type="time"
+                            id="time"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Submit -->
+
+            <button type="submit" class="cd-submit">
+                Submit Custom Request
+            </button>
+
+        </form>
+
+
+        <!-- Swap Before Delivery -->
+
+        <section class="swap-design">
+
+            <div class="cd-step-head">
+
+                <span class="cd-step-num cd-step-num-plain">↺</span>
+
+                <div class="cd-step-copy">
+                    <h2>Swap before delivery</h2>
+                    <p>
+                        Want to change your selected design before delivery?
+                        Choose another design below.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="cd-field">
+
+                <label for="swapDesignInput">New design</label>
+
+                <input type="file" id="swapDesignInput" accept="image/*">
+
+            </div>
+
+            <img id="swapPreview"
+                 alt="Your new design preview"
+                 style="display:none;">
+
+            <p id="swapStatus" class="cd-status" role="status"></p>
+
+            <button type="button" class="cd-btn cd-btn-soft" onclick="swapDesign()">
+                Swap Design
+            </button>
+
+        </section>
+
+    </section>
+
+
+    <script src="api.js"></script>
+
+
+    <script src="script.js"></script>
+
+<script>
+(function initDesignUpload() {
+
+    const designInput = document.getElementById("design");
+    const designPreview = document.getElementById("designPreview");
+    const designPreviewWrap = document.getElementById("designPreviewWrap");
+    const designFileName = document.getElementById("designFileName");
+    const designPreviewPill = document.getElementById("designPreviewPill");
+
+    if (!designInput) return;
+
+    designInput.addEventListener("change", function () {
+
+        const file = this.files && this.files[0];
+
+        if (!file) return;
+
+        if (!file.type.startsWith("image/")) {
+            alert("Please choose an image file for your design.");
+            this.value = "";
+            return;
+        }
+
+        if (designFileName) designFileName.textContent = file.name;
+
+        const reader = new FileReader();
+
+        reader.onload = function (event) {
+            if (designPreview) designPreview.src = event.target.result;
+            if (designPreviewWrap) designPreviewWrap.classList.add("has-image");
+            if (designPreviewPill) designPreviewPill.textContent = "Ready to lock";
+        };
+
+        reader.readAsDataURL(file);
+
+    });
+
+})();
+
+
+function lockDesign() {
+
+    const designInput = document.getElementById("design");
+    const lockButton = document.getElementById("lockDesignBtn");
+    const bookButton = document.getElementById("bookServiceBtn");
+    const status = document.getElementById("lockStatus");
+    const previewWrap = document.getElementById("designPreviewWrap");
+    const pill = document.getElementById("designPreviewPill");
+
+    if (!designInput || !designInput.files[0]) {
+        alert("Please upload a design first.");
+        return;
+    }
+
+    if (lockButton) {
+        lockButton.disabled = true;
+        lockButton.textContent = "🔒 Design Locked ✓";
+    }
+
+    if (bookButton) bookButton.disabled = false;
+
+    if (status) {
+        status.textContent =
+            "🔒 Design locked successfully — you can now book your service.";
+    }
+
+    if (previewWrap) previewWrap.classList.add("is-locked");
+    if (pill) pill.textContent = "Locked";
+}
+
+
+function bookService() {
+
+    window.location.href = "booking.html";
+
+}
+
+
+/* Default the preferred slot to the current date and time (9:00 AM - 8:00 PM) */
+(function initPreferredSlot() {
+
+    const dateEl = document.getElementById("date");
+    const timeEl = document.getElementById("time");
+
+    if (!dateEl || !timeEl) return;
+
+    const now = new Date();
+    const today =
+        typeof todayISO === "function"
+            ? todayISO()
+            : new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+                  .toISOString()
+                  .slice(0, 10);
+
+    dateEl.min = today;
+    dateEl.value = today;
+
+    timeEl.min = "09:00";
+    timeEl.max = "20:00";
+    timeEl.step = "900";
+
+    let hours = now.getHours();
+    let minutes = now.getMinutes();
+
+    if (hours < 9) { hours = 9; minutes = 0; }
+    if (hours >= 20) { hours = 20; minutes = 0; }
+
+    const pad = function (n) { return String(n).padStart(2, "0"); };
+    timeEl.value = pad(hours) + ":" + pad(minutes);
+
+})();
+
+
+const customForm = document.querySelector(".custom-form");
+
+if (customForm) {
+    customForm.addEventListener("submit", function (event) {
+
+        event.preventDefault();
+
+        const service = document.getElementById("service").value;
+        const description = document.getElementById("description").value;
+        const date = document.getElementById("date").value;
+        const time = document.getElementById("time").value;
+        const fileField = document.getElementById("design");
+        const imageName = fileField && fileField.files[0] ? fileField.files[0].name : null;
+
+        if (!service) {
+            alert("Please select a service.");
+            return;
+        }
+
+        if (!fileField || !fileField.files.length) {
+            alert("Please upload your design first.");
+            return;
+        }
+
+        const today =
+            typeof todayISO === "function"
+                ? todayISO()
+                : new Date(new Date().getTime() - new Date().getTimezoneOffset() * 60000)
+                      .toISOString()
+                      .slice(0, 10);
+
+        if (!date || date < today) {
+            alert("Please select today or a future date. Previous dates are not allowed.");
+            return;
+        }
+
+        if (!time || time < "09:00" || time > "20:00") {
+            alert("Please choose a time between 9:00 AM and 8:00 PM.");
+            return;
+        }
+
+        function done() {
+            alert("✨ Your custom design request has been submitted successfully!");
+            window.location.href = "booking.html";
+        }
+
+        if (window.BN) {
+            BN.createDesign({
+                service: service,
+                description: description,
+                date: date,
+                time: time,
+                imageName: imageName
+            }).then(done).catch(done);
+        } else {
+            done();
+        }
+
+    });
+}
+
+</script>
+</body>
+</html>

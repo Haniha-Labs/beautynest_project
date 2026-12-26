@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>BeautyNest - Previous Look Recreation</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<button onclick="history.back()" id="globalBackBtn" aria-label="Go back" title="Go back">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H6M12 5l-7 7 7 7"/></svg>
+    <span>Back</span>
+</button>
+<style>
+    #globalBackBtn {
+        position: fixed;
+        top: 18px;
+        left: 18px;
+        z-index: 9999;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: none;
+        background: rgba(255, 255, 255, 0.9);
+        color: #b02a5b;
+        padding: 8px 14px 8px 10px;
+        border-radius: 999px;
+        box-shadow: 0 10px 40px -20px rgba(176, 42, 91, 0.8);
+        cursor: pointer;
+        font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        font-weight: 600;
+        font-size: 0.95rem;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+    #globalBackBtn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 50px -18px rgba(176, 42, 91, 0.9);
+    }
+    @media (max-width: 640px) {
+        #globalBackBtn span { display: none; }
+        #globalBackBtn { padding: 10px; border-radius: 50%; }
+    }
+</style>
+
+    <header class="previous-header">
+
+        <h1>✨ Previous Look Recreation</h1>
+
+        <p>
+            Loved your previous look?
+            Recreate it again with BeautyNest!
+        </p>
+
+    </header>
+
+
+    <section class="previous-look-section">
+
+        <h2>💖 Your Previous Looks</h2>
+
+        <div class="previous-look-container">
+
+    <!-- Previous Mehendi Look -->
+    <div class="previous-look-card">
+
+        <img src="images/mehendi1.jpg"
+             alt="Previous Mehendi Look">
+
+        <h3>Previous Mehendi Look</h3>
+
+        <p>
+            Recreate your previous mehendi design.
+        </p>
+
+        <button type="button"
+                onclick="recreateLook('Previous Mehendi Look', 'images/mehendi1.jpg')">
+            ✨ Recreate This Look
+        </button>
+
+    </div>
+
+
+    <!-- Previous Nail Art Look -->
+    <div class="previous-look-card">
+
+        <img src="images/nail1.jpg"
+             alt="Previous Nail Art Look">
+
+        <h3>Previous Nail Art Look</h3>
+
+        <p>
+            Recreate your previous nail art design.
+        </p>
+
+        <button type="button"
+                onclick="recreateLook('Previous Nail Art Look', 'images/nail1.jpg')">
+            ✨ Recreate This Look
+        </button>
+
+    </div>
+
+</div>
+
+<div id="selectedLook"></div>
+
+        <p id="recreationStatus"></p>
+
+    </section>
+
+
+    <script src="api.js"></script>
+<script>
+function getLookImage(serviceName) {
+    var name = String(serviceName || "").toLowerCase();
+    if (name.indexOf("mehendi") !== -1) return "images/mehendi1.jpg";
+    if (name.indexOf("earring") !== -1) return "images/earrings1.jpg";
+    if (name.indexOf("bangle") !== -1) return "images/bangles1.jpg";
+    if (name.indexOf("hair") !== -1) return "images/hair1.jpg";
+    return "images/nail1.jpg";
+}
+
+function escapeLookAttr(value) {
+    return String(value == null ? "" : value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+function recreateLook(lookName, imagePath) {
+    const selectedLook = document.getElementById("selectedLook");
+    const status = document.getElementById("recreationStatus");
+    const img = imagePath || getLookImage(lookName);
+
+    localStorage.setItem("beautyNestSelectedDesign", lookName);
+    if (status) {
+        status.textContent = "✨ " + lookName + " selected successfully!";
+    }
+
+    selectedLook.innerHTML = `
+        <div class="selected-look">
+            <h2>✨ Your Previous Look</h2>
+            <img src="${escapeLookAttr(img)}" alt="${escapeLookAttr(lookName)}">
+            <h3>${escapeLookAttr(lookName)}</h3>
+            <p>Your previous look has been selected!</p>
+            <button type="button" onclick="window.location.href='booking.html'">
+                📅 Book This Look
+            </button>
+        </div>
+    `;
+}
+
+if (window.BN) {
+    BN.ready.then(function (user) {
+        if (!user) return;
+        return BN.myBookings().then(function (res) {
+            var container = document.querySelector(".previous-look-container");
+            if (!container || !res.bookings || !res.bookings.length) return;
+            container.innerHTML = res.bookings.map(function (b) {
+                var img = getLookImage(b.service);
+                var safeService = escapeLookAttr(b.service);
+                return `
+                    <div class="previous-look-card">
+                        <img src="${img}" alt="${safeService}">
+                        <h3>${safeService}</h3>
+                        <p>${escapeLookAttr(b.date || "Date pending")} ${b.time ? "• " + escapeLookAttr(b.time) : ""}</p>
+                        <p>Booking ${escapeLookAttr(b.code)} • ${escapeLookAttr(b.status)}</p>
+                        <button type="button"
+                                onclick="recreateLook(this.dataset.service, this.dataset.image)"
+                                data-service="${safeService}"
+                                data-image="${img}">
+                            ✨ Recreate This Look
+                        </button>
+                    </div>
+                `;
+            }).join("");
+        });
+    }).catch(function () {});
+}
+</script>
+<script>
+function recreateLook(lookName, imagePath) {
+
+    const selectedLook =
+        document.getElementById("selectedLook");
+
+    selectedLook.innerHTML = `
+        <div class="selected-look">
+
+            <h2>✨ Your Previous Look</h2>
+
+            <img src="${imagePath}"
+                 alt="${lookName}">
+
+            <h3>${lookName}</h3>
+
+            <p>
+                Your previous look has been selected!
+            </p>
+
+            <button type="button"
+                    onclick="window.location.href='booking.html'">
+                📅 Book This Look
+            </button>
+
+        </div>
+    `;
+}
+
+
+if (window.BN) {
+
+    BN.ready.then(function (user) {
+
+        if (!user) return;
+
+        return BN.myBookings().then(function (res) {
+
+            var container =
+                document.querySelector(".previous-look-container");
+
+            if (!container || !res.bookings || !res.bookings.length) return;
+
+            container.innerHTML = res.bookings.map(function (b) {
+
+                return `
+                    <div class="previous-look-card">
+                        <h3>${b.service}</h3>
+                        <p>${b.date || "Date pending"} ${b.time ? "• " + b.time : ""}</p>
+                        <p>Booking ${b.code} • ${b.status}</p>
+                        <button type="button"
+                                onclick="recreateLook('${b.service}')">
+                            ✨ Recreate This Look
+                        </button>
+                    </div>
+                `;
+
+            }).join("");
+
+        });
+
+    }).catch(function () {});
+
+}
+</script>
+</body>
+
+</html>

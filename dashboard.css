@@ -1,0 +1,277 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap');
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #fff5f8;
+}
+
+header {
+    background-color: #d96b91;
+    color: white;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+}
+
+header h1 {
+    margin: 0;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+nav {
+    margin-left: auto;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-left: 20px;
+}
+
+.dashboard {
+    padding: 40px;
+    text-align: center;
+}
+
+.cards {
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    flex-wrap: wrap;
+    margin-top: 30px;
+}
+
+.card {
+    background: white;
+    width: 220px;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.card h3 {
+    color: #d96b91;
+}
+
+button {
+    background-color: #d96b91;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.booking {
+    background: white;
+    width: 500px;
+    max-width: 90%;
+    margin: 40px auto;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.muted {
+    color: #777;
+    font-size: 14px;
+}
+
+.order-history-item {
+    border: 1px solid #eee;
+    border-radius: 10px;
+    padding: 12px;
+    margin-top: 10px;
+}
+
+.order-history-item p {
+    margin: 4px 0;
+}
+
+.order-status {
+    background: #fbe7f2;
+    color: #9b356c;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+
+/* ==========================================================================
+   BEAUTYNEST — ELEGANT BRAND THEME (dashboards)
+   ========================================================================== */
+
+:root {
+    --plum: #5b1640;
+    --plum-deep: #3f0e2d;
+    --berry: #7a2455;
+    --magenta: #9b356c;
+    --rose: #c64288;
+    --pink: #edb0cc;
+    --blush: #f8ddea;
+    --soft: #fff7fb;
+    --gold: #e5a72f;
+    --ink: #3a2a33;
+    --ink-soft: #6b5560;
+    --line: rgba(122, 36, 85, 0.14);
+    --grad-brand: linear-gradient(135deg, #7a2455 0%, #c64288 55%, #e56aa6 100%);
+    --shadow-sm: 0 4px 14px rgba(91, 22, 64, 0.08);
+    --shadow-md: 0 12px 32px rgba(91, 22, 64, 0.14);
+    --radius: 18px;
+    --serif: "Playfair Display", "Georgia", "Times New Roman", serif;
+    --sans: "Poppins", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+body {
+    font-family: var(--sans);
+    color: var(--ink);
+    background-color: var(--soft);
+    background-image:
+        radial-gradient(1100px 560px at 8% -10%, rgba(237, 176, 204, 0.45), transparent 60%),
+        radial-gradient(1000px 520px at 108% 0%, rgba(198, 66, 136, 0.14), transparent 55%),
+        linear-gradient(135deg, #fff7fb, #f9eaf4);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+    font-family: var(--serif);
+    color: var(--plum);
+    font-weight: 800;
+    letter-spacing: 0.2px;
+}
+
+a { color: var(--magenta); }
+
+header {
+    background: var(--grad-brand);
+    color: #fff;
+    padding: 20px 28px;
+    box-shadow: var(--shadow-md);
+}
+
+header h1 { color: #fff; }
+
+nav a { color: #fff; }
+
+.dashboard { padding: 40px 28px; }
+
+.card,
+.booking,
+.order-history-item {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.card:hover,
+.booking:hover,
+.order-history-item:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+    border-color: rgba(198, 66, 136, 0.35);
+}
+
+.card h3 { color: var(--berry); }
+
+button {
+    font-family: var(--sans);
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    background: var(--grad-brand);
+    background-size: 170% 170%;
+    background-position: 0 0;
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    box-shadow: 0 10px 22px rgba(122, 36, 85, 0.24);
+    cursor: pointer;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background-position 0.5s ease;
+}
+
+button:hover {
+    background-position: 100% 0;
+    transform: translateY(-2px);
+    box-shadow: 0 16px 32px rgba(122, 36, 85, 0.30);
+}
+
+.muted { color: var(--ink-soft); }
+
+.order-status {
+    background: var(--blush);
+    color: var(--magenta);
+    border-radius: 999px;
+    padding: 3px 12px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+/* Panels / sidebar (admin shares dashboard.css) */
+
+.panel {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+}
+
+.panel-head {
+    background: linear-gradient(180deg, #fff, #fdf1f8);
+    border-bottom: 1px solid var(--line);
+}
+
+.side-nav a {
+    color: var(--plum);
+    border-radius: 12px;
+    transition: background 0.25s ease, color 0.25s ease;
+}
+
+.side-nav a:hover,
+.side-nav a.active {
+    background: rgba(198, 66, 136, 0.10);
+    color: var(--rose);
+}
+
+.side-label {
+    color: var(--berry);
+    font-weight: 600;
+    letter-spacing: 0.4px;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    background: #fff;
+}
+
+th {
+    background: var(--grad-brand);
+    color: #fff;
+    font-weight: 600;
+    padding: 11px 14px;
+    text-align: left;
+}
+
+td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-soft);
+}
+
+tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: var(--soft); }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        transition-duration: 0.001ms !important;
+    }
+}

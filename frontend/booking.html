@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>BeautyNest - Booking</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .booking-page {
+            max-width: 880px;
+            margin: 0 auto;
+            padding: 36px 34px 42px;
+            text-align: left;
+        }
+
+        .booking-page .booking-head {
+            text-align: center;
+            margin-bottom: 22px;
+        }
+
+        .booking-page .booking-title {
+            margin: 0 0 8px;
+        }
+
+        .booking-page .booking-subtitle {
+            max-width: 560px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .booking-page form {
+            width: 100%;
+            margin: 0;
+        }
+
+        .booking-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px 22px;
+        }
+
+        .booking-page .field {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+            margin-bottom: 18px;
+        }
+
+        .booking-page .field-full {
+            grid-column: 1 / -1;
+        }
+
+        .booking-page label {
+            display: block;
+            margin-bottom: 8px;
+            text-align: left;
+        }
+
+        .booking-page input,
+        .booking-page select,
+        .booking-page textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px 14px;
+            margin: 0;
+            font-size: 15px;
+        }
+
+        .booking-page textarea {
+            resize: vertical;
+            min-height: 92px;
+        }
+
+        .booking-page .booking-price {
+            margin: -2px 0 18px;
+            color: var(--berry);
+            font-weight: 600;
+        }
+
+        .booking-page .booking-price:empty {
+            display: none;
+        }
+
+        .booking-page .payment-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .booking-page .payment-btn {
+            flex: 1 1 180px;
+            padding: 12px 18px;
+            border-radius: 999px;
+            border: 1.5px solid rgba(198, 66, 136, 0.35);
+            background-color: #fff;
+            background-image: none;
+            color: var(--berry);
+            box-shadow: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .booking-page .payment-btn:hover {
+            border-color: var(--rose);
+            color: var(--rose);
+            filter: none;
+        }
+
+        .booking-page .payment-btn.active {
+            background-image: var(--grad-brand);
+            background-color: var(--berry);
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 12px 26px rgba(122, 36, 85, 0.25);
+        }
+
+        /* ---------- Demo online payment (UPI / Debit Card) ---------- */
+
+        .booking-page .fake-payment-panel {
+            margin-top: 14px;
+            padding: 18px 20px;
+            border-radius: 16px;
+            border: 1px dashed rgba(198, 66, 136, 0.4);
+            background: linear-gradient(135deg, #fff7fb, #fdeef6);
+            text-align: left;
+        }
+
+        .booking-page .fake-payment-panel[hidden] {
+            display: none !important;
+        }
+
+        .booking-page .fake-payment-title {
+            margin: 0 0 12px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--berry);
+        }
+
+        .booking-page .fake-method-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .booking-page .fake-method-btn {
+            flex: 1 1 150px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 16px;
+            border-radius: 12px;
+            border: 1.5px solid rgba(198, 66, 136, 0.35);
+            background-color: #fff;
+            background-image: none;
+            color: var(--berry);
+            box-shadow: none;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .booking-page .fake-method-btn:hover {
+            border-color: var(--rose);
+            color: var(--rose);
+            filter: none;
+        }
+
+        .booking-page .fake-method-btn.active {
+            background-image: var(--grad-brand);
+            background-color: var(--berry);
+            border-color: transparent;
+            color: #fff;
+        }
+
+        .booking-page .fake-method-fields {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+
+        .booking-page .fake-method-fields[hidden] {
+            display: none !important;
+        }
+
+        .booking-page .fake-method-fields label {
+            margin: 0 0 4px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--berry);
+        }
+
+        .booking-page .fake-method-fields input {
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 11px 13px;
+            border-radius: 10px;
+            border: 1px solid rgba(198, 66, 136, 0.3);
+            background: #fff;
+            font-size: 14px;
+        }
+
+        .booking-page .fake-method-fields input:focus {
+            outline: none;
+            border-color: var(--rose);
+            box-shadow: 0 0 0 3px rgba(198, 66, 136, 0.12);
+        }
+
+        .booking-page .fake-card-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .booking-page .fake-payment-note {
+            margin: 12px 0 0;
+            font-size: 12px;
+            color: var(--ink-soft);
+            line-height: 1.5;
+        }
+
+        .booking-page .fake-payment-error {
+            margin: 10px 0 0;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #b02a5b;
+        }
+
+        .booking-page .fake-payment-error[hidden] {
+            display: none !important;
+        }
+
+        .booking-page .booking-summary {
+            margin: 6px 0 24px;
+            padding: 22px 24px;
+            text-align: left;
+        }
+
+        .booking-page .booking-summary h2 {
+            margin: 0 0 14px;
+            font-size: 1.25rem;
+        }
+
+        .booking-page .summary-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: grid;
+            gap: 10px;
+        }
+
+        .booking-page .summary-list li {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed rgba(198, 66, 136, 0.18);
+        }
+
+        .booking-page .summary-list li:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .booking-page .summary-list span {
+            color: var(--ink-soft);
+        }
+
+        .booking-page .summary-list strong {
+            color: var(--plum);
+            font-weight: 600;
+            text-align: right;
+        }
+
+        .booking-page .summary-total strong {
+            color: var(--berry);
+            font-size: 1.1rem;
+        }
+
+        .booking-page .confirm-booking-btn {
+            display: block;
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 1.02rem;
+        }
+
+        .booking-page .provider-profile {
+            display: flex;
+            gap: 18px;
+            align-items: flex-start;
+            margin: 6px 0 20px;
+            padding: 18px 20px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #fff7fb, #fdeef6);
+            border: 1px solid rgba(198, 66, 136, 0.22);
+            text-align: left;
+        }
+
+        .booking-page .provider-profile[hidden] {
+            display: none !important;
+        }
+
+        .booking-page .provider-profile .pp-photo {
+            width: 92px;
+            height: 92px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex: 0 0 auto;
+            border: 3px solid #fff;
+            box-shadow: 0 6px 18px rgba(122, 36, 85, 0.18);
+            background: #f8ddea;
+        }
+
+        .booking-page .provider-profile .pp-photo-fallback {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--berry);
+        }
+
+        .booking-page .provider-profile .pp-body {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .booking-page .provider-profile .pp-name {
+            margin: 0 0 6px;
+            color: var(--berry);
+            font-size: 1.12rem;
+            font-weight: 700;
+        }
+
+        .booking-page .provider-profile .pp-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 0 0 8px;
+        }
+
+        .booking-page .provider-profile .pp-chip {
+            background: #fff;
+            border: 1px solid rgba(198, 66, 136, 0.25);
+            color: var(--berry);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+
+        .booking-page .provider-profile .pp-bio {
+            margin: 0 0 8px;
+            color: var(--ink-soft);
+            line-height: 1.55;
+            font-size: 14px;
+        }
+
+        .booking-page .provider-profile .pp-services {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .booking-page .provider-profile .pp-service-tag {
+            background: #f3dbe7;
+            color: var(--berry);
+            border-radius: 8px;
+            padding: 3px 9px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .booking-page .provider-profile .pp-chip-online {
+            background: #e7f7ee;
+            border-color: rgba(24, 115, 59, 0.35);
+            color: #18733b;
+        }
+
+        .booking-page .professional-status {
+            margin: 7px 0 0;
+            font-size: 12.5px;
+            line-height: 1.5;
+            color: var(--ink-soft);
+        }
+
+        .booking-page .professional-status.is-online {
+            color: #18733b;
+            font-weight: 600;
+        }
+
+        .booking-page .professional-status.is-empty {
+            color: #b02a5b;
+            font-weight: 600;
+        }
+
+        .booking-page .field-select-note {
+            display: inline-block;
+            margin-left: 6px;
+            font-weight: 600;
+            font-size: 11.5px;
+            color: #18733b;
+        }
+
+        @media (max-width: 720px) {
+            .booking-page {
+                padding: 26px 18px 32px;
+            }
+
+            .booking-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .booking-page .provider-profile {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<button onclick="history.back()" id="globalBackBtn" aria-label="Go back" title="Go back">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H6M12 5l-7 7 7 7"/></svg>
+    <span>Back</span>
+</button>
+<style>
+    #globalBackBtn {
+        position: fixed;
+        top: 18px;
+        left: 18px;
+        z-index: 9999;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: none;
+        background: rgba(255, 255, 255, 0.9);
+        color: #b02a5b;
+        padding: 8px 14px 8px 10px;
+        border-radius: 999px;
+        box-shadow: 0 10px 40px -20px rgba(176, 42, 91, 0.8);
+        cursor: pointer;
+        font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        font-weight: 600;
+        font-size: 0.95rem;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+    #globalBackBtn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 50px -18px rgba(176, 42, 91, 0.9);
+    }
+    @media (max-width: 640px) {
+        #globalBackBtn span { display: none; }
+        #globalBackBtn { padding: 10px; border-radius: 50%; }
+    }
+</style>
+
+    <!-- Header -->
+    <header>
+        <h1><img src="images/beautynest-logo.png" alt="" class="bn-inline-logo" style="height:1em;width:auto;vertical-align:-0.14em;margin-right:0.28em;border-radius:6px;display:inline-block;"> BeautyNest</h1>
+        <p>Book Your Beauty Service</p>
+    </header>
+
+
+    <!-- Navigation -->
+    <nav>
+        <a href="customer-dashboard.html">Home</a>
+        <a href="services.html">Services</a>
+        <a href="register.html">Register</a>
+        <a href="login.html">Login</a>
+        <a href="booking.html">Booking</a>
+        <a href="accessories.html">Accessories</a>
+        <a href="review.html">Reviews</a>
+        <a href="contact.html">Contact</a>
+    </nav>
+
+
+    <!-- Main Content -->
+    <main>
+
+        <section class="booking booking-page">
+
+            <div class="booking-head">
+                <h2 class="booking-title">Book Your Service</h2>
+                <p class="booking-subtitle">
+                    Choose your preferred service and share your details to request an appointment.
+                </p>
+            </div>
+
+            <p id="bookingNotice" class="booking-notice"></p>
+
+            <form id="bookingForm" novalidate>
+
+                <div class="booking-grid">
+
+                    <div class="field">
+                        <label for="name">Full Name</label>
+                        <input type="text" id="name" name="name" placeholder="Enter your full name" autocomplete="name" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="phone">Phone Number</label>
+                        <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" inputmode="numeric" autocomplete="tel" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="service">Select Service</label>
+                        <select id="service" name="service" required onchange="onServiceChange()">
+                            <option value="">-- Choose a service --</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="professional">Choose Professional</label>
+                        <select id="professional" name="professional" required>
+                            <option value="">-- Choose a professional --</option>
+                            <option value="Any Available Professional">Any Available Professional</option>
+                        </select>
+                        <p class="professional-status" id="professionalStatus" aria-live="polite"></p>
+                    </div>
+
+                    <div class="field">
+                        <label for="date">Select Date</label>
+                        <input type="date" id="date" name="date" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="time">Select Time</label>
+                        <select id="time" name="time" required>
+                            <option value="" disabled selected>Select time (9:00 AM – 8:00 PM)</option>
+                            <option value="9:00 AM">9:00 AM</option>
+                            <option value="9:30 AM">9:30 AM</option>
+                            <option value="10:00 AM">10:00 AM</option>
+                            <option value="10:30 AM">10:30 AM</option>
+                            <option value="11:00 AM">11:00 AM</option>
+                            <option value="11:30 AM">11:30 AM</option>
+                            <option value="12:00 PM">12:00 PM</option>
+                            <option value="12:30 PM">12:30 PM</option>
+                            <option value="1:00 PM">1:00 PM</option>
+                            <option value="1:30 PM">1:30 PM</option>
+                            <option value="2:00 PM">2:00 PM</option>
+                            <option value="2:30 PM">2:30 PM</option>
+                            <option value="3:00 PM">3:00 PM</option>
+                            <option value="3:30 PM">3:30 PM</option>
+                            <option value="4:00 PM">4:00 PM</option>
+                            <option value="4:30 PM">4:30 PM</option>
+                            <option value="5:00 PM">5:00 PM</option>
+                            <option value="5:30 PM">5:30 PM</option>
+                            <option value="6:00 PM">6:00 PM</option>
+                            <option value="6:30 PM">6:30 PM</option>
+                            <option value="7:00 PM">7:00 PM</option>
+                            <option value="7:30 PM">7:30 PM</option>
+                            <option value="8:00 PM">8:00 PM</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="provider-profile" id="providerProfile" hidden></div>
+
+                <p id="price" class="booking-price"></p>
+
+                <div class="field field-full">
+                    <label>Payment Preference</label>
+                    <div class="payment-options">
+                        <button type="button" class="payment-btn" data-value="home" onclick="selectPayment('home', this)">Pay at Home</button>
+                        <button type="button" class="payment-btn" data-value="online" onclick="selectPayment('online', this)">Online Payment</button>
+                        <input type="hidden" id="paymentInput" value="">
+                    </div>
+
+                    <div class="fake-payment-panel" id="fakePaymentPanel" hidden>
+                        <p class="fake-payment-title">💳 Demo online payment — choose a method</p>
+
+                        <div class="fake-method-options">
+                            <button type="button" class="fake-method-btn" data-method="upi" onclick="selectFakeMethod('upi', this)">📱 UPI</button>
+                            <button type="button" class="fake-method-btn" data-method="debit" onclick="selectFakeMethod('debit', this)">💳 Debit Card</button>
+                        </div>
+
+                        <div class="fake-method-fields" id="fakeUpiFields" hidden>
+                            <div>
+                                <label for="fakeUpiId">UPI ID</label>
+                                <input type="text" id="fakeUpiId" placeholder="yourname@upi" autocomplete="off">
+                            </div>
+                        </div>
+
+                        <div class="fake-method-fields" id="fakeDebitFields" hidden>
+                            <div>
+                                <label for="fakeCardNumber">Debit Card Number</label>
+                                <input type="text" id="fakeCardNumber" placeholder="1234 5678 9012 3456" inputmode="numeric" maxlength="19" autocomplete="off">
+                            </div>
+                            <div class="fake-card-row">
+                                <div>
+                                    <label for="fakeCardExpiry">Expiry</label>
+                                    <input type="text" id="fakeCardExpiry" placeholder="MM/YY" maxlength="5" autocomplete="off">
+                                </div>
+                                <div>
+                                    <label for="fakeCardCvv">CVV</label>
+                                    <input type="password" id="fakeCardCvv" placeholder="123" inputmode="numeric" maxlength="3" autocomplete="off">
+                                </div>
+                            </div>
+                        </div>
+
+                        <p class="fake-payment-error" id="fakePaymentError" hidden></p>
+
+                        <p class="fake-payment-note">
+                            🔒 Demo mode — this is a fake payment. No real money is charged and no card details are stored.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="field field-full">
+                    <label for="address">Home Address</label>
+                    <textarea id="address" name="address" rows="4" placeholder="Enter your complete address" required></textarea>
+                </div>
+
+                <div class="field field-full">
+                    <label for="request">Design / Special Request</label>
+                    <textarea id="request" name="request" rows="4" placeholder="Tell us about your preferred design or any special request"></textarea>
+                </div>
+
+                <div class="booking-summary" id="bookingSummary">
+                    <h2>Booking Summary</h2>
+                    <ul class="summary-list">
+                        <li><span>Service</span><strong id="summaryService">Not selected</strong></li>
+                        <li><span>Professional</span><strong id="summaryProfessional">Not selected</strong></li>
+                        <li><span>Date</span><strong id="summaryDate">Not selected</strong></li>
+                        <li><span>Time</span><strong id="summaryTime">Not selected</strong></li>
+                        <li><span>Payment</span><strong id="summaryPayment">Not selected</strong></li>
+                        <li class="summary-total"><span>Estimated Price</span><strong id="summaryPrice">₹0</strong></li>
+                    </ul>
+                </div>
+
+                <button type="button" id="confirmBookingBtn" class="book-btn confirm-booking-btn" onclick="confirmBooking()">Confirm Booking</button>
+
+            </form>
+
+        </section>
+
+    </main>
+
+
+    <!-- Footer -->
+    <footer>
+
+        <h3><img src="images/beautynest-logo.png" alt="" class="bn-inline-logo" style="height:1em;width:auto;vertical-align:-0.14em;margin-right:0.28em;border-radius:6px;display:inline-block;"> BeautyNest</h3>
+
+        <p>
+            Nail Art • Mehendi • Beauty Accessories
+        </p>
+
+        <p>
+            © 2026 BeautyNest. All rights reserved.
+        </p>
+
+    </footer>
+    <script>
+
+    var fakePaymentMethod = "";
+
+    function setFakePaymentError(message) {
+        var box = document.getElementById("fakePaymentError");
+        if (!box) return;
+        box.textContent = message || "";
+        box.hidden = !message;
+    }
+
+    function selectPayment(val, btn) {
+        document.querySelectorAll('.payment-btn').forEach(function(b){ b.classList.remove('active'); });
+        if (btn) btn.classList.add('active');
+        var inp = document.getElementById('paymentInput');
+        if (inp) inp.value = val;
+
+        var panel = document.getElementById('fakePaymentPanel');
+        var isOnline = val === 'online';
+        if (panel) panel.hidden = !isOnline;
+
+        if (!isOnline) {
+            // Reset the demo method when the customer switches back to cash.
+            fakePaymentMethod = "";
+            document.querySelectorAll('.fake-method-btn').forEach(function(b){ b.classList.remove('active'); });
+            document.querySelectorAll('.fake-method-fields').forEach(function(f){ f.hidden = true; });
+            setFakePaymentError("");
+        }
+
+        updateSummary();
+    }
+
+    function selectFakeMethod(method, btn) {
+        fakePaymentMethod = method;
+
+        document.querySelectorAll('.fake-method-btn').forEach(function(b){ b.classList.remove('active'); });
+        if (btn) btn.classList.add('active');
+
+        var upiFields = document.getElementById('fakeUpiFields');
+        var debitFields = document.getElementById('fakeDebitFields');
+        if (upiFields) upiFields.hidden = method !== 'upi';
+        if (debitFields) debitFields.hidden = method !== 'debit';
+
+        setFakePaymentError("");
+        updateSummary();
+    }
+
+    function fakePaymentMethodLabel(method) {
+        var value = method || fakePaymentMethod;
+        if (value === 'upi') return 'UPI';
+        if (value === 'debit') return 'Debit Card';
+        return '';
+    }
+
+    /* Returns an error message, or "" when the demo payment details look fine. */
+    function validateFakePayment() {
+        if (!fakePaymentMethod) {
+            setFakePaymentError("Choose UPI or Debit Card to continue with the demo online payment.");
+            return "Please choose a demo online payment method: UPI or Debit Card.";
+        }
+
+        if (fakePaymentMethod === 'upi') {
+            var upiEl = document.getElementById('fakeUpiId');
+            var upi = ((upiEl && upiEl.value) || '').trim();
+            if (!/^[A-Za-z0-9._-]{2,}@[A-Za-z]{2,}$/.test(upi)) {
+                var upiMsg = "Please enter a valid demo UPI ID (for example: priya@upi).";
+                setFakePaymentError(upiMsg);
+                if (upiEl) upiEl.focus();
+                return upiMsg;
+            }
+            setFakePaymentError("");
+            return "";
+        }
+
+        var cardEl = document.getElementById('fakeCardNumber');
+        var expiryEl = document.getElementById('fakeCardExpiry');
+        var cvvEl = document.getElementById('fakeCardCvv');
+        var digits = ((cardEl && cardEl.value) || '').replace(/\D/g, "");
+        var expiry = ((expiryEl && expiryEl.value) || '').trim();
+        var cvv = ((cvvEl && cvvEl.value) || '').replace(/\D/g, "");
+
+        if (digits.length < 12 || digits.length > 19) {
+            var cardMsg = "Please enter a valid demo debit card number (12-19 digits).";
+            setFakePaymentError(cardMsg);
+            if (cardEl) cardEl.focus();
+            return cardMsg;
+        }
+
+        var match = /^(\d{2})\s*\/\s*(\d{2})$/.exec(expiry);
+        if (!match) {
+            var expiryMsg = "Please enter the card expiry as MM/YY.";
+            setFakePaymentError(expiryMsg);
+            if (expiryEl) expiryEl.focus();
+            return expiryMsg;
+        }
+
+        var month = Number(match[1]);
+        var year = 2000 + Number(match[2]);
+        var now = new Date();
+        var expiresAt = new Date(year, month, 1);
+        if (month < 1 || month > 12 || expiresAt <= new Date(now.getFullYear(), now.getMonth(), 1)) {
+            var expiredMsg = "That demo card has expired. Please use a future expiry date.";
+            setFakePaymentError(expiredMsg);
+            if (expiryEl) expiryEl.focus();
+            return expiredMsg;
+        }
+
+        if (!/^\d{3,4}$/.test(cvv)) {
+            var cvvMsg = "Please enter a 3-digit CVV.";
+            setFakePaymentError(cvvMsg);
+            if (cvvEl) cvvEl.focus();
+            return cvvMsg;
+        }
+
+        setFakePaymentError("");
+        return "";
+    }
+
+    function updateSummary() {
+
+    const service =
+        document.getElementById("service").value;
+
+    const professional =
+        document.getElementById("professional").value;
+
+    const date =
+        document.getElementById("date").value;
+
+    const serviceSelect =
+        document.getElementById("service");
+
+    const selectedOption =
+        serviceSelect.options[serviceSelect.selectedIndex];
+
+    const price =
+        selectedOption.getAttribute("data-price");
+
+    const priceDisplay = document.getElementById("price");
+    if (priceDisplay) {
+        priceDisplay.textContent = price ? "Estimated Price: ₹" + price : "";
+    }
+
+    const time =
+        document.getElementById("time").value;
+    if (document.getElementById('summaryTime')) {
+        document.getElementById('summaryTime').textContent = time || 'Not selected';
+    }
+    if (document.getElementById('summaryService')) {
+        document.getElementById('summaryService').textContent = service || 'Not selected';
+    }
+    if (document.getElementById('summaryProfessional')) {
+        document.getElementById('summaryProfessional').textContent = professional || 'Not selected';
+    }
+    if (document.getElementById('summaryDate')) {
+        document.getElementById('summaryDate').textContent = date || 'Not selected';
+    }
+    if (document.getElementById('summaryPrice')) {
+        document.getElementById('summaryPrice').textContent = price ? '₹' + price : '₹0';
+    }
+    if (document.getElementById('summaryPayment')) {
+        var paymentValue = document.getElementById('paymentInput')
+            ? document.getElementById('paymentInput').value
+            : '';
+        var paymentLabel = 'Not selected';
+        if (paymentValue === 'home') {
+            paymentLabel = 'Pay at Home';
+        } else if (paymentValue === 'online') {
+            var demoMethod = fakePaymentMethodLabel();
+            paymentLabel = demoMethod
+                ? 'Online Payment · ' + demoMethod + ' (demo)'
+                : 'Online Payment (choose a method)';
+        }
+        document.getElementById('summaryPayment').textContent = paymentLabel;
+    }
+
+    if (typeof renderProviderProfile === "function") renderProviderProfile();
+}
+
+
+document.getElementById("service")
+    .addEventListener("change", updateSummary);
+
+document.getElementById("professional")
+    .addEventListener("change", updateSummary);
+
+document.getElementById("date")
+    .addEventListener("change", updateSummary);
+
+document.getElementById("time")
+    .addEventListener("change", updateSummary);
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const savedProvider =
+        localStorage.getItem(
+            "beautyNestSelectedProvider"
+        );
+    
+    const savedDate =
+        localStorage.getItem(
+            "beautyNestSelectedDate"
+        );
+    const savedTime =
+    localStorage.getItem(
+        "beautyNestSelectedTime"
+    );
+    const professional =
+        document.getElementById("professional");
+
+    const date =
+        document.getElementById("date");
+    const time =
+    document.getElementById("time");
+    if (savedProvider && professional) {
+
+        professional.value =
+            savedProvider;
+
+    }
+
+    if (savedDate && date) {
+
+        date.value =
+            savedDate;
+
+    }
+    if (savedTime && time) {
+
+    time.value =
+        savedTime;
+
+}
+    if (typeof updateSummary === "function") updateSummary();
+
+});
+</script>
+<script src="api.js"></script>
+<script src="script.js"></script>
+<script>
+    async function loadServiceOptions() {
+        const select = document.getElementById("service");
+        try {
+            const { services } = await BN.services();
+
+            const groups = {};
+            services.forEach(function (s) {
+                (groups[s.category] = groups[s.category] || []).push(s);
+            });
+
+            Object.keys(groups).forEach(function (category) {
+                const group = document.createElement("optgroup");
+                group.label = category;
+                groups[category].forEach(function (s) {
+                    const option = document.createElement("option");
+                    option.value = s.name;
+                    option.textContent = s.name + " — ₹" + s.price;
+                    option.setAttribute("data-price", s.price);
+                    group.appendChild(option);
+                });
+                select.appendChild(group);
+            });
+
+            // Pre-select a design chosen from the services page
+            const savedDesign = localStorage.getItem("beautyNestSelectedDesign");
+            if (savedDesign) {
+                const match = Array.prototype.find.call(select.options, function (o) {
+                    return o.value === savedDesign;
+                });
+                if (match) select.value = savedDesign;
+            }
+
+            if (typeof updateSummary === "function") updateSummary();
+        } catch (err) {
+            // Leave the placeholder if the server is unreachable
+        }
+    }
+
+    var providerCache = [];
+
+    function providerOffersService(provider, service) {
+        if (!provider || !service) return true;
+        var list = Array.isArray(provider.services) ? provider.services : [];
+        return list.length === 0 || list.indexOf(service) !== -1;
+    }
+
+    function escapeProfileHtml(value) {
+        return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+    }
+
+    function renderProviderProfile() {
+        var box = document.getElementById("providerProfile");
+        var select = document.getElementById("professional");
+        if (!box || !select) return;
+
+        var provider = providerCache.find(function (p) {
+            return p.name === select.value;
+        });
+
+        if (!provider) {
+            box.hidden = true;
+            box.innerHTML = "";
+            return;
+        }
+
+        var initial = escapeProfileHtml((provider.name || "?").charAt(0).toUpperCase());
+        var photo = provider.image
+            ? '<img class="pp-photo" src="' + escapeProfileHtml(provider.image) + '" alt="' + escapeProfileHtml(provider.name) + '"' +
+              ' onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';"' +
+              '><div class="pp-photo pp-photo-fallback" style="display:none;">' + initial + "</div>"
+            : '<div class="pp-photo pp-photo-fallback">' + initial + "</div>";
+
+        var meta = [];
+        if (provider.online) {
+            meta.push('<span class="pp-chip pp-chip-online">● Online now</span>');
+        }
+        if (provider.specialty) {
+            meta.push('<span class="pp-chip">' + escapeProfileHtml(provider.specialty) + "</span>");
+        }
+        if (provider.experience_years !== null && provider.experience_years !== undefined && provider.experience_years !== "") {
+            meta.push('<span class="pp-chip">' + escapeProfileHtml(provider.experience_years) + "+ yrs experience</span>");
+        }
+        if (provider.rating) {
+            meta.push('<span class="pp-chip">★ ' + escapeProfileHtml(provider.rating) + "</span>");
+        }
+
+        var services = (provider.services || []).map(function (s) {
+            return '<span class="pp-service-tag">' + escapeProfileHtml(s) + "</span>";
+        }).join("");
+
+        box.innerHTML =
+            photo +
+            '<div class="pp-body">' +
+                '<h3 class="pp-name">' + escapeProfileHtml(provider.name) + "</h3>" +
+                (meta.length ? '<div class="pp-meta">' + meta.join("") + "</div>" : "") +
+                (provider.bio ? '<p class="pp-bio">' + escapeProfileHtml(provider.bio) + "</p>" : "") +
+                (services ? '<div class="pp-services">' + services + "</div>" : "") +
+            "</div>";
+        box.hidden = false;
+    }
+
+    function onlineProvidersForService(service) {
+        return providerCache.filter(function (p) {
+            return p.online === true && providerOffersService(p, service);
+        });
+    }
+
+    function updateProfessionalStatus(onlineCount, service) {
+        var status = document.getElementById("professionalStatus");
+        if (!status) return;
+
+        status.classList.remove("is-online", "is-empty");
+
+        if (!service) {
+            if (onlineCount > 0) {
+                status.classList.add("is-online");
+                status.textContent =
+                    "🟢 " +
+                    onlineCount +
+                    (onlineCount === 1
+                        ? " professional is online now."
+                        : " professionals are online now.") +
+                    " Pick a service to narrow the list.";
+            } else {
+                status.classList.add("is-empty");
+                status.textContent =
+                    'No professional is online right now. You can still book with "Any Available Professional".';
+            }
+            return;
+        }
+        if (onlineCount > 0) {
+            status.classList.add("is-online");
+            status.textContent =
+                "🟢 " +
+                onlineCount +
+                (onlineCount === 1
+                    ? " professional is online now and can take this service."
+                    : " professionals are online now and can take this service.");
+            return;
+        }
+        status.classList.add("is-empty");
+        status.textContent =
+            'No professional is online for this service right now. Choose "Any Available Professional" and we will assign an available expert.';
+    }
+
+    function refreshProfessionalOptions() {
+        var select = document.getElementById("professional");
+        if (!select) return;
+
+        var service = document.getElementById("service")
+            ? document.getElementById("service").value
+            : "";
+        var current = select.value;
+
+        // Keep the placeholder and "Any Available Professional" options.
+        while (select.options.length > 2) select.remove(2);
+
+        var online = onlineProvidersForService(service);
+
+        online.forEach(function (p) {
+            var option = document.createElement("option");
+            option.value = p.name;
+            option.textContent = "🟢 " + p.name + (p.specialty ? " - " + p.specialty : "");
+            select.appendChild(option);
+        });
+
+        if (current) {
+            var stillThere = Array.prototype.some.call(select.options, function (o) {
+                return o.value === current;
+            });
+            select.value = stillThere ? current : "";
+        }
+
+        updateProfessionalStatus(online.length, service);
+        renderProviderProfile();
+    }
+
+    function onServiceChange() {
+        refreshProfessionalOptions();
+        updateSummary();
+    }
+
+    var providerPollTimer = null;
+
+    async function refreshProviderCache() {
+        const { providers } = await BN.providers();
+        providerCache = (providers || []).slice();
+        return providerCache;
+    }
+
+    function startProviderPolling() {
+        if (providerPollTimer) return;
+        providerPollTimer = setInterval(async function () {
+            try {
+                await refreshProviderCache();
+                refreshProfessionalOptions();
+                if (typeof updateSummary === "function") updateSummary();
+            } catch (err) {
+                // Keep the last known list if the server is unreachable.
+            }
+        }, 45000);
+    }
+
+    async function loadProfessionalOptions() {
+        try {
+            await refreshProviderCache();
+
+            const select = document.getElementById("professional");
+            const savedProvider = localStorage.getItem("beautyNestSelectedProvider");
+            if (savedProvider && select) select.value = savedProvider;
+
+            refreshProfessionalOptions();
+            if (typeof updateSummary === "function") updateSummary();
+            startProviderPolling();
+        } catch (err) {
+            // Leave the placeholder if the server is unreachable
+        }
+    }
+
+    function initRegisteredBooking() {
+        const nameEl = document.getElementById("name");
+        const phoneEl = document.getElementById("phone");
+        const dateEl = document.getElementById("date");
+        const notice = document.getElementById("bookingNotice");
+        const submitBtn = document.getElementById("confirmBookingBtn");
+        const today =
+            typeof todayISO === "function"
+                ? todayISO()
+                : new Date().toISOString().slice(0, 10);
+
+        if (dateEl) {
+            dateEl.min = today;
+            if (dateEl.value && dateEl.value < today) {
+                dateEl.value = "";
+            }
+        }
+
+        if (!BN.isLoggedIn() || !BN.user) {
+            if (notice) {
+                notice.textContent =
+                    "Please log in or register to book. Only your registered details can be used for a booking.";
+                notice.className = "booking-notice error";
+            }
+            if (nameEl) { nameEl.value = ""; nameEl.readOnly = true; }
+            if (phoneEl) { phoneEl.value = ""; phoneEl.readOnly = true; }
+            if (submitBtn) submitBtn.disabled = true;
+            if (typeof updateSummary === "function") updateSummary();
+            return;
+        }
+
+        if (nameEl) {
+            nameEl.value = BN.user.name || "";
+            nameEl.readOnly = true;
+            nameEl.title = "Taken from your registered account";
+        }
+        if (phoneEl && BN.user.phone) {
+            phoneEl.value = BN.user.phone;
+            phoneEl.readOnly = true;
+            phoneEl.title = "Taken from your registered account";
+        }
+        if (notice) {
+            notice.textContent =
+                "Booking as " + (BN.user.name || "your account") +
+                ". Your registered name and phone are used automatically.";
+            notice.className = "booking-notice ok";
+        }
+        if (typeof updateSummary === "function") updateSummary();
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        if (!window.BN) return;
+
+        // Light formatting for the demo payment fields.
+        var cardEl = document.getElementById("fakeCardNumber");
+        if (cardEl) {
+            cardEl.addEventListener("input", function () {
+                var digits = cardEl.value.replace(/\D/g, "").slice(0, 19);
+                cardEl.value = digits.replace(/(\d{4})(?=\d)/g, "$1 ");
+            });
+        }
+
+        var expiryEl = document.getElementById("fakeCardExpiry");
+        if (expiryEl) {
+            expiryEl.addEventListener("input", function () {
+                var digits = expiryEl.value.replace(/\D/g, "").slice(0, 4);
+                expiryEl.value = digits.length > 2 ? digits.slice(0, 2) + "/" + digits.slice(2) : digits;
+            });
+        }
+
+        var cvvEl = document.getElementById("fakeCardCvv");
+        if (cvvEl) {
+            cvvEl.addEventListener("input", function () {
+                cvvEl.value = cvvEl.value.replace(/\D/g, "").slice(0, 3);
+            });
+        }
+
+        BN.ready.then(function () {
+            loadServiceOptions();
+            loadProfessionalOptions();
+            initRegisteredBooking();
+        });
+    });
+</script>
+</body>
+
+</html>

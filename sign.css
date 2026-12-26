@@ -1,0 +1,555 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap');
+
+
+/* ==========================================================================
+   BeautyNest Auth Pages (Login · Register · Forgot Password)
+   Classic centered single-card layout.
+   ========================================================================== */
+
+:root {
+    --plum: #5b1640;
+    --berry: #7a2455;
+    --magenta: #9b356c;
+    --rose: #c64288;
+    --pink: #edb0cc;
+    --blush: #f8ddea;
+    --soft: #fff7fb;
+    --gold: #e5a72f;
+    --ink: #3a1a2c;
+    --muted: #8a6b7d;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Poppins", "Segoe UI", Arial, sans-serif;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 18px;
+    color: var(--ink);
+    background-color: #fbeef5;
+    background-image:
+        radial-gradient(900px 500px at 15% -10%, rgba(255, 214, 235, 0.45) 0%, transparent 55%),
+        radial-gradient(800px 500px at 110% 110%, rgba(226, 208, 255, 0.4) 0%, transparent 50%),
+        linear-gradient(135deg, rgba(255, 246, 251, 0.3) 0%, rgba(248, 241, 255, 0.3) 100%),
+        url("images/Downloads/floral-corners-background.jpg");
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
+    background-position: center, center, center, center;
+    background-size: cover, cover, cover, cover;
+    background-attachment: fixed;
+}
+
+.auth-wrap {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 430px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 22px;
+    padding: 40px 36px 34px;
+    box-shadow: 0 24px 60px rgba(91, 22, 64, .16);
+    border: 1px solid #f6e3ee;
+    animation: rise .45s ease both;
+}
+
+@keyframes rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Header ------------------------------------------------------ */
+
+.auth-head {
+    text-align: center;
+    margin-bottom: 22px;
+}
+
+.auth-logo {
+    width: 88px;
+    height: 88px;
+    object-fit: contain;
+    border-radius: 22px;
+    background: var(--soft);
+    padding: 11px;
+    box-shadow: 0 10px 24px rgba(155, 53, 108, .20);
+    margin-bottom: 16px;
+}
+
+.auth-title {
+    margin: 0 0 6px;
+    font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+    font-weight: 800;
+    font-size: 28px;
+    color: var(--plum);
+    letter-spacing: .3px;
+}
+
+.auth-sub {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14.5px;
+    line-height: 1.5;
+}
+
+.auth-eyebrow {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--rose);
+    background: var(--blush);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+/* ---------- Form -------------------------------------------------------- */
+
+.auth-form {
+    text-align: center;
+}
+
+.auth-form label {
+    display: block;
+    margin: 15px 0 6px;
+    font-weight: 600;
+    color: var(--berry);
+    font-size: 14px;
+    text-align: center;
+}
+
+.auth-form input[type="text"],
+.auth-form input[type="email"],
+.auth-form input[type="tel"],
+.auth-form input[type="password"] {
+    width: 100%;
+    min-height: 92px;
+    padding: 30px 24px;
+    border: 1.5px solid #f0d4e4;
+    border-radius: 18px;
+    font-size: 18px;
+    background: var(--soft);
+    color: var(--ink);
+    outline: none;
+    text-align: left;
+    transition: border-color .2s, box-shadow .2s, background .2s;
+}
+
+.auth-form input:focus {
+    border-color: var(--rose);
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(198, 66, 136, .13);
+}
+
+.auth-form input[readonly] {
+    background: #f4f0f2;
+    color: var(--muted);
+    cursor: not-allowed;
+}
+
+.password-box {
+    position: relative;
+    width: 100%;
+}
+
+.password-box input {
+    padding-right: 50px;
+}
+
+.email-hint {
+    display: block;
+    margin: 6px 0 0;
+    font-size: 12.5px;
+    color: var(--muted);
+    text-align: center;
+}
+
+.email-hint.valid {
+    color: #1f8a4c;
+}
+
+.email-hint.invalid {
+    color: #c62828;
+}
+
+.provider-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    text-align: left;
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: #fff4e0;
+    border: 1px solid #f2d9a8;
+    color: #7a5312;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.provider-note .pn-icon {
+    font-size: 18px;
+    line-height: 1.3;
+}
+
+.provider-note[hidden] {
+    display: none !important;
+}
+
+.auth-form[hidden] {
+    display: none !important;
+}
+
+.provider-success {
+    text-align: center;
+    padding: 8px 4px 4px;
+}
+
+.provider-success[hidden] {
+    display: none !important;
+}
+
+.provider-success .ps-icon {
+    font-size: 46px;
+    line-height: 1;
+    margin-bottom: 10px;
+}
+
+.provider-success h2 {
+    margin: 0 0 8px;
+    color: var(--berry);
+}
+
+.provider-success p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0 0 18px;
+}
+
+.eye-button {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 18px;
+    padding: 6px;
+}
+
+/* role picker (register only) */
+.role-options {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.role-options label {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 0;
+    padding: 12px;
+    border: 1.5px solid #f0d4e4;
+    border-radius: 12px;
+    background: var(--soft);
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--berry);
+    transition: all .2s;
+}
+
+.role-options input {
+    accent-color: var(--magenta);
+}
+
+.role-options label:has(input:checked) {
+    border-color: var(--magenta);
+    background: #fbeaf3;
+    box-shadow: 0 0 0 3px rgba(155, 53, 108, .12);
+}
+
+.forgot-password {
+    text-align: center;
+    margin: 12px 0 20px;
+    font-size: 14px;
+}
+
+.auth-btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--rose), var(--magenta));
+    color: #fff;
+    font-size: 16px;
+    font-weight: bold;
+    letter-spacing: .3px;
+    cursor: pointer;
+    box-shadow: 0 12px 24px rgba(155, 53, 108, .28);
+    transition: transform .15s, box-shadow .15s, filter .2s;
+}
+
+.auth-btn:hover {
+    filter: brightness(1.05);
+    transform: translateY(-2px);
+    box-shadow: 0 16px 30px rgba(155, 53, 108, .36);
+}
+
+.auth-btn:active {
+    transform: translateY(0);
+}
+
+.auth-alt {
+    margin: 22px 0 0;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.auth-alt a,
+.auth-form a {
+    color: var(--rose);
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.auth-alt a:hover,
+.auth-form a:hover {
+    text-decoration: underline;
+}
+
+.auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 22px 0 0;
+    color: var(--pink);
+    font-size: 12px;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #f3dcea;
+}
+
+#forgotStatus {
+    margin: 16px 0 0;
+    font-weight: 600;
+    color: var(--berry);
+    font-size: 14px;
+    text-align: center;
+}
+
+/* ---------- Responsive -------------------------------------------------- */
+
+@media (max-width: 480px) {
+    .auth-card {
+        padding: 32px 24px 28px;
+    }
+
+    .auth-title {
+        font-size: 24px;
+    }
+
+    .role-options {
+        flex-direction: column;
+    }
+}
+
+/* BeautyNest login alignment fix */
+
+html,
+body {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+}
+
+.auth-wrap {
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 450px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.auth-head {
+    text-align: center;
+}
+
+.auth-form {
+    width: 100%;
+    text-align: center;
+}
+
+.auth-form label {
+    display: block;
+    text-align: center;
+}
+
+.auth-form input[type="email"],
+.auth-form input[type="password"],
+.auth-form input[type="text"] {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.forgot-password {
+    text-align: center;
+}
+
+.auth-btn {
+    display: block;
+    width: 100%;
+}
+
+.auth-alt {
+    text-align: center;
+}
+
+/* BeautyNest login page alignment fix */
+
+html,
+body {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+}
+
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.auth-wrap {
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 30px 20px;
+    box-sizing: border-box;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto;
+    padding: 40px 34px 34px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid #f6e3ee;
+    border-radius: 22px;
+    box-shadow: 0 24px 60px rgba(91, 22, 64, 0.16);
+    box-sizing: border-box;
+}
+
+.auth-head {
+    text-align: center;
+    margin-bottom: 22px;
+}
+
+.auth-logo {
+    display: block;
+    margin: 0 auto 14px;
+}
+
+.auth-title,
+.auth-sub {
+    text-align: center;
+}
+
+.auth-form {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+}
+
+.auth-form label {
+    display: block;
+    text-align: center;
+    margin: 15px 0 6px;
+}
+
+.auth-form input[type="email"],
+.auth-form input[type="password"],
+.auth-form input[type="text"] {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.password-box {
+    position: relative;
+    width: 100%;
+}
+
+.password-box input {
+    width: 100%;
+    padding-right: 50px;
+}
+
+.forgot-password {
+    text-align: center;
+    margin: 12px 0 20px;
+}
+
+.auth-btn {
+    display: block;
+    width: 100%;
+}
+
+.auth-alt {
+    text-align: center;
+    margin-top: 22px;
+}
+
+@media (max-width: 480px) {
+    .auth-card {
+        padding: 32px 24px;
+    }
+}
+
+/* Registration page: smaller email / password inputs */
+.register-page .auth-form input[type="text"],
+.register-page .auth-form input[type="email"],
+.register-page .auth-form input[type="tel"],
+.register-page .auth-form input[type="password"] {
+    min-height: 56px;
+    padding: 14px 18px;
+    font-size: 15.5px;
+    border-radius: 14px;
+}
+
+.register-page .auth-form .password-box input {
+    padding-right: 50px;
+}
+
